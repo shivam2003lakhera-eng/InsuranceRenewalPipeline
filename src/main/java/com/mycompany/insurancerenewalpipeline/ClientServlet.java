@@ -15,110 +15,19 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet(name = "ClientServlet", urlPatterns = {"/ClientServlet"})
 public class ClientServlet extends HttpServlet {
-    
+
+    // ================= VIEW + EDIT =================
     @Override
-        protected void doGet(HttpServletRequest request,
-        HttpServletResponse response)
-        throws ServletException, IOException {
-
-    response.setContentType("text/html");
-    PrintWriter out = response.getWriter();
-
-    try {
-        Class.forName("com.mysql.cj.jdbc.Driver");
-
-        Connection con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/Insurance_db",
-                "root",
-                "2003"
-        );
-
-        String sql = "SELECT * FROM Client";
-        PreparedStatement ps = con.prepareStatement(sql);
-
-        ResultSet rs = ps.executeQuery();
-
-        out.println("<h2>Client List</h2>");
-        out.println("<table border='1'>");
-        out.println("<tr>"
-                + "<th>ID</th>"
-                + "<th>Name</th>"
-                + "<th>DOB</th>"
-                + "<th>Mobile</th>"
-                + "<th>Email</th>"
-                + "<th>City</th>"
-                +"<th>Join Date</th>"
-                + "<th>Nominee</th>"
-                + "<th>Nominee Relation</th>"
-                + "</tr>");
-
-        while (rs.next()) {
-            out.println("<tr>");
-            out.println("<td>" + rs.getInt("client_id") + "</td>");
-            out.println("<td>" + rs.getString("client_name") + "</td>");
-            out.println("<td>" + rs.getDate("DOB") + "</td>");
-            out.println("<td>" + rs.getString("mobile_no") + "</td>");
-            out.println("<td>" + rs.getString("email") + "</td>");
-            out.println("<td>" + rs.getString("city") + "</td>");
-            out.println("<td>" + rs.getString("join_date") + "</td>");
-            out.println("<td>" + rs.getString("nominee") + "</td>");
-            out.println("<td>" + rs.getString("nominee_relation") + "</td>");            
-            out.println("</tr>");
-        }
-
-        out.println("</table>");
-
-        con.close();
-
-    } catch (Exception e) {
-        out.println("<h3>Error: " + e.getMessage() + "</h3>");
-    }
-}
-
-    @Override
-    protected void doPost(HttpServletRequest request,
-            HttpServletResponse response)
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
             throws ServletException, IOException {
 
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
 
-        // 1. Get form data
-        String name = request.getParameter("client_name");
-        String dob = request.getParameter("dob");
-        String mobile = request.getParameter("mobile_no");
-        String email = request.getParameter("email");
-        String address = request.getParameter("address");
-        String city = request.getParameter("city");
-        String nominee = request.getParameter("nominee");
-        String relation = request.getParameter("nominee_relation");
-
-        // 2. VALIDATION (DATA QUALITY LAYER)
-
-        if (name == null || name.trim().isEmpty() ||
-            dob == null || dob.trim().isEmpty() ||
-            mobile == null || mobile.trim().isEmpty() ||
-            email == null || email.trim().isEmpty() ||
-            city == null || city.trim().isEmpty() ||
-            nominee == null || nominee.trim().isEmpty() ||
-            relation == null || relation.trim().isEmpty()) {
-
-            out.println("<h3 style='color:red;'>All required fields must be filled!</h3>");
-            return;
-        }
-
-        if (!mobile.matches("\\d{10}")) {
-           out.println("<h3 style='color:red;'>Mobile must be exactly 10 digits (no +91 allowed)</h3>");
-           return;
-        }
-
-        if (!email.contains("@")) {
-            out.println("<h3 style='color:red;'>Invalid email format!</h3>");
-            return;
-        }
+        String editId = request.getParameter("editId");
 
         try {
-            // 3. DB CONNECTION
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             Connection con = DriverManager.getConnection(
@@ -127,12 +36,186 @@ public class ClientServlet extends HttpServlet {
                     "2003"
             );
 
-            // 4. SQL INSERT QUERY
-            String sql = "INSERT INTO Client "
-                    + "(client_name, DOB, mobile_no, email, address, city, join_date, nominee, nominee_relation) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, CURDATE(), ?, ?)";
+            // ================= EDIT FORM =================
+            if (editId != null) {
 
-            PreparedStatement ps = con.prepareStatement(sql);
+                int id = Integer.parseInt(editId);
+
+                PreparedStatement ps = con.prepareStatement(
+                        "SELECT * FROM Client WHERE client_id=?"
+                );
+
+                ps.setInt(1, id);
+                ResultSet rs = ps.executeQuery();
+
+                if (rs.next()) {
+
+                    out.println("<h2>Edit Client</h2>");
+                    out.println("<form method='post' action='ClientServlet'>");
+
+                    out.println("<input type='hidden' name='id' value='" + id + "'/>");
+                    
+                    out.println("Client ID: <input type='text' value='" +
+                            rs.getInt("client_id") + "' disabled/><br><br>");
+
+                    out.println("Name: <input name='name' value='" +
+                            rs.getString("client_name") + "'/><br><br>");
+                    
+                    out.println("Date of Birth: <input type='date' name='dob' value='" +
+                            rs.getString("dob") + "'/><br><br>");
+
+                    out.println("Mobile: <input name='mobile' value='" +
+                            rs.getString("mobile_no") + "'/><br><br>");
+
+                    out.println("Email: <input name='email' value='" +
+                            rs.getString("email") + "'/><br><br>");
+                    
+                    out.println("Join Date: <input type='date' value='" +
+                            rs.getDate("join_date") + "' disabled/><br><br>");
+                    
+                    out.println("Address: <input name='address' value='" +
+                            rs.getString("address") + "'/><br><br>");
+
+                    out.println("City: <input name='city' value='" +
+                            rs.getString("city") + "'/><br><br>");
+                    
+                    out.println("Nominee: <input name='nominee' value='" +
+                            rs.getString("nominee") + "'/><br><br>");
+
+                    out.println("Nominee Relation: <input name='nominee_relation' value='" +
+                            rs.getString("nominee_relation") + "'/><br><br>");
+
+                    out.println("<button type='submit' name='update'>Update</button>");
+
+                    out.println("</form>");
+                }
+
+                con.close();
+                return;
+            }
+
+            // ================= CLIENT LIST =================
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM Client");
+            ResultSet rs = ps.executeQuery();
+
+            out.println("<h2>Client List</h2>");
+            out.println("<table border='1'>");
+
+            out.println("<tr>"
+                    + "<th>ID</th>"
+                    + "<th>Name</th>"
+                    + "<th>DOB</th>"
+                    + "<th>Mobile</th>"
+                    + "<th>Email</th>"
+                    + "<th>City</th>"
+                    + "<th>Join Date</th>"
+                    + "<th>Nominee</th>"
+                    + "<th>Relation</th>"
+                    + "<th>Action</th>"
+                    + "</tr>");
+
+            while (rs.next()) {
+
+                out.println("<tr>");
+
+                out.println("<td>" + rs.getInt("client_id") + "</td>");
+                out.println("<td>" + rs.getString("client_name") + "</td>");
+                out.println("<td>" + rs.getDate("DOB") + "</td>");
+                out.println("<td>" + rs.getString("mobile_no") + "</td>");
+                out.println("<td>" + rs.getString("email") + "</td>");
+                out.println("<td>" + rs.getString("city") + "</td>");
+                out.println("<td>" + rs.getDate("join_date") + "</td>");
+                out.println("<td>" + rs.getString("nominee") + "</td>");
+                out.println("<td>" + rs.getString("nominee_relation") + "</td>");
+
+                out.println("<td><a href='ClientServlet?editId="
+                        + rs.getInt("client_id") + "'>Edit</a></td>");
+
+                out.println("</tr>");
+            }
+
+            out.println("</table>");
+
+            con.close();
+
+        } catch (Exception e) {
+            out.println("<h3>Error: " + e.getMessage() + "</h3>");
+        }
+    }
+
+    // ================= INSERT + UPDATE =================
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            Connection con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/Insurance_db",
+                    "root",
+                    "2003"
+            );
+
+            // ================= UPDATE =================
+            if (request.getParameter("update") != null) {
+
+                int id = Integer.parseInt(request.getParameter("id"));
+                String name = request.getParameter("name");
+                String dob = request.getParameter("dob");
+                String mobile = request.getParameter("mobile");
+                String email = request.getParameter("email");
+                String join_date = request.getParameter("join_date");
+                String address = request.getParameter("address");
+                String city = request.getParameter("city");
+                String nominee = request.getParameter("nominee");
+                String relation = request.getParameter("nominee_relation");
+               
+                PreparedStatement ps = con.prepareStatement(
+                        "UPDATE Client SET client_name=?, dob=?, mobile_no=?, email=?, address=?, city=?, nominee=?, nominee_relation=? WHERE client_id=?"
+                );
+
+                ps.setString(1, name);
+                ps.setDate(2, Date.valueOf(dob));
+                ps.setString(3, mobile);
+                ps.setString(4, email);
+                ps.setString(5, address);
+                ps.setString(6, city);
+                ps.setString(7, nominee);
+                ps.setString(8, relation);
+                ps.setInt(9, id);
+
+                int i = ps.executeUpdate();
+
+                if (i > 0) {
+                    out.println("<h3 style='color:green;'>Client Updated Successfully</h3>");
+                } else {
+                    out.println("<h3 style='color:red;'>Update Failed</h3>");
+                }
+
+                con.close();
+                return;
+            }
+
+            // ================= INSERT =================
+            String name = request.getParameter("client_name");
+            String dob = request.getParameter("dob");
+            String mobile = request.getParameter("mobile_no");
+            String email = request.getParameter("email");
+            String address = request.getParameter("address");
+            String city = request.getParameter("city");
+            String nominee = request.getParameter("nominee");
+            String relation = request.getParameter("nominee_relation");
+
+            PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO Client " +
+                    "(client_name, DOB, mobile_no, email, address, city, join_date, nominee, nominee_relation) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, CURDATE(), ?, ?)"
+            );
 
             ps.setString(1, name);
             ps.setString(2, dob);
@@ -145,11 +228,10 @@ public class ClientServlet extends HttpServlet {
 
             int i = ps.executeUpdate();
 
-            // 5. RESPONSE
             if (i > 0) {
-                out.println("<h2 style='color:green;'>Client Added Successfully!</h2>");
+                out.println("<h3 style='color:green;'>Client Added Successfully</h3>");
             } else {
-                out.println("<h2 style='color:red;'>Failed to Add Client</h2>");
+                out.println("<h3 style='color:red;'>Insert Failed</h3>");
             }
 
             con.close();
