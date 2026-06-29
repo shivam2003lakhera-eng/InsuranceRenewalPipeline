@@ -19,12 +19,217 @@ Payment editPayment =
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Payment Page</title>
-    </head>
+    <<head>
+
+<meta charset="UTF-8">
+
+<title>Payment Management</title>
+
+<style>
+
+body{
+
+font-family:Arial,sans-serif;
+
+background:#f4f6f9;
+
+margin:0;
+
+padding:30px;
+
+}
+
+.container{
+
+width:95%;
+
+margin:auto;
+
+}
+
+.form-card{
+
+background:white;
+
+padding:30px;
+
+border-radius:12px;
+
+box-shadow:
+0 2px 8px rgba(0,0,0,0.1);
+
+margin-bottom:30px;
+
+}
+
+.table-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:12px;
+
+box-shadow:
+0 2px 8px rgba(0,0,0,0.1);
+
+}
+
+h2{
+
+text-align:center;
+
+color:#333;
+
+margin-bottom:25px;
+
+}
+
+.form-group{
+
+margin-bottom:18px;
+
+}
+
+label{
+
+font-weight:bold;
+
+display:block;
+
+margin-bottom:8px;
+
+color:#444;
+
+}
+
+input,
+select{
+
+width:100%;
+
+padding:12px;
+
+border:1px solid #ccc;
+
+border-radius:8px;
+
+font-size:14px;
+
+box-sizing:border-box;
+
+}
+
+button{
+
+background:#007bff;
+
+color:white;
+
+border:none;
+
+padding:14px;
+
+width:100%;
+
+border-radius:8px;
+
+font-size:16px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+button:hover{
+
+background:#0056b3;
+
+transition:0.3s;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:15px;
+
+}
+
+th{
+
+background:#007bff;
+
+color:white;
+
+padding:12px;
+
+}
+
+td{
+
+padding:12px;
+
+text-align:center;
+
+border-bottom:1px solid #ddd;
+
+}
+
+tr:hover{
+
+background:#f1f1f1;
+
+}
+
+.edit-btn{
+
+background:#28a745;
+
+color:white;
+
+padding:8px 14px;
+
+border-radius:6px;
+
+text-decoration:none;
+
+font-size:14px;
+
+}
+
+.edit-btn:hover{
+
+background:#218838;
+
+}
+
+hr{
+
+border:none;
+
+height:1px;
+
+background:#ddd;
+
+margin:30px 0;
+
+}
+
+</style>
+
+</head>
     <body>
-        <h2>Payment Management</h2>
+
+<div class="container">
+
+<div class="form-card">
+
+    <h2>Payment Management</h2>
 
 <form action="PaymentServlet" method="post">
     
@@ -40,7 +245,9 @@ if (editPayment != null) {
 }
 %>
 
-    Policy Number:<br>
+ <div class="form-group">
+
+<label> Policy Number </label>
 
 <%
 if (editPayment != null) {
@@ -82,11 +289,13 @@ if (editPayment != null) {
 <%
 }
 %>
-<br><br>
+</div>
 
-Payment Date:
+ <div class="form-group">
+
+<label> Payment Date </label>
+
 <Payment Date:<br>
-
 <%
 if (editPayment != null) {
 %>
@@ -111,9 +320,12 @@ if (editPayment != null) {
 }
 %>
 
-<br><br>
+ </div>
 
-Payment Amount:
+ <div class="form-group">
+
+<label> Payment Amount </label>
+
 <input type="number"
        step="0.01"
        min="0"
@@ -123,9 +335,12 @@ Payment Amount:
                  : "" %>"
        required>
 
-<br><br>
+ </div>
 
-Payment Mode:
+ <div class="form-group">
+
+<label> Payment Mode </label>
+
 <select name="payment_mode" required>
 
 <option value="Cash"
@@ -158,9 +373,12 @@ Bank Transfer
 
 </select>
 
-<br><br>
+ </div>
 
-Payment Status:
+ <div class="form-group">
+
+<label> Payment Status </label>
+
 <select name="payment_status" required>
 
 <option value="Successful"
@@ -186,16 +404,19 @@ Failed
 
 </select>
 
-<br><br>
+</div>
 
-Remark:
+ <div class="form-group">
+
+<label> Remark </label>
+
 <input type="text"
        name="remark"
        value="<%= (editPayment != null)
                  ? editPayment.getRemark()
                  : "" %>">
 
-<br><br>
+ </div>
 
 <button type="submit"
         name="<%= (editPayment != null) ? "update" : "insert" %>">
@@ -209,11 +430,17 @@ Remark:
 </form>
 
 
-<hr>
+</div>
 
-<h2>Payment List</h2>
+<div class="table-card">
 
-<table border="1">
+<h2>
+
+Payment List
+
+</h2>
+
+<table>
 
 <tr>
     <th>Payment ID</th>
@@ -246,7 +473,7 @@ if (payments != null) {
 
     <td><%=payment.getPaymentDate()%></td>
 
-    <td><%=payment.getPaymentAmount()%></td>
+    <td> &#8377; <%=payment.getPaymentAmount()%></td>
 
     <td><%=payment.getPaymentMode()%></td>
 
@@ -255,8 +482,9 @@ if (payments != null) {
     <td><%=payment.getRemark()%></td>
     
     <td>
-    <a href="PaymentServlet?editId=<%=payment.getPaymentId()%>">
-        Edit
+    <a class="edit-btn"
+    href="PaymentServlet?editId=<%=payment.getPaymentId()%>">
+    Edit
     </a>
 </td>
 
@@ -268,5 +496,10 @@ if (payments != null) {
 %>
 
 </table>
+
+</div>
+
+</div>
+
     </body>
 </html>

@@ -26,6 +26,7 @@ public class DashboardServlet extends HttpServlet {
             throws ServletException, IOException {
 
         try {
+            System.out.println("DashboardServlet called");
 
             Class.forName("com.mysql.cj.jdbc.Driver");
 
@@ -64,7 +65,7 @@ public class DashboardServlet extends HttpServlet {
             rs = st.executeQuery(
                     "SELECT COUNT(*) " +
                     "FROM Policy " +
-                    "WHERE status='Active'");
+                    "WHERE policy_status='Active'");
 
             rs.next();
 
@@ -80,7 +81,7 @@ public class DashboardServlet extends HttpServlet {
 
               "FROM Policy " +
 
-              "WHERE end_date BETWEEN " +
+              "WHERE expiry_date BETWEEN " +
 
               "CURDATE() AND " +
 
@@ -132,7 +133,7 @@ public class DashboardServlet extends HttpServlet {
 
             RequestDispatcher rd =
                     request.getRequestDispatcher(
-                            "dashboard.jsp");
+                            "Dashboard.jsp");
 
             rd.forward(request,
                     response);
@@ -140,10 +141,9 @@ public class DashboardServlet extends HttpServlet {
         }
 
         catch (Exception e) {
-
-            e.printStackTrace();
-
-        }
+               e.printStackTrace();
+                response.getWriter().println(e.getMessage());
+              }
 
     }
 

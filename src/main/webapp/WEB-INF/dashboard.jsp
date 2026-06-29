@@ -77,6 +77,10 @@ margin-top:10px;
 </head>
 
 <body>
+    
+    <h1>Dashboard JSP Loaded</h1>
+
+Clients = ${totalClients}
 
 <h2 align="center">
 

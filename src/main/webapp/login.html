@@ -4,46 +4,223 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to c
 Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
 -->
 <html>
-    <head>
-        <title>Insurance Renewal & Analytics System</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
 
-    <body>
+<head>
 
-        <h2>Insurance Renewal & Analytics System</h2>
+<title>
 
-        <form action="LoginServlet" method="POST">
+Insurance Renewal & Analytics System
 
-            <div>
-                <label for="user">Username</label><br>
-                <input type="text" id="user" name="user" placeholder="Enter Username" required>
-            </div>
+</title>
 
-            <br>
+<meta charset="UTF-8">
 
-            <div>
-                <label for="pass">Password</label><br>
-                <input type="password" id="password" name="pass" placeholder="Enter Password" required>
-            </div>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
 
-            <br>
+<style>
 
-            <div>
-                <input type="checkbox" id="showPassword">
-                <label for="showPassword">Show Password</label>
-            </div>
+body{
 
-            <br>
+font-family:Arial,sans-serif;
 
-            <div>
-                <button type="submit" name="login">
-                    Login
-                </button>
-            </div>
+background:#f4f6f9;
 
-        </form>
+margin:0;
 
-    </body>
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+height:100vh;
+
+}
+
+.login-container{
+
+background:white;
+
+padding:40px;
+
+border-radius:15px;
+
+box-shadow:
+
+0 4px 15px rgba(0,0,0,0.1);
+
+width:350px;
+
+}
+
+h2{
+
+text-align:center;
+
+margin-bottom:30px;
+
+color:#333;
+
+}
+
+label{
+
+font-weight:bold;
+
+color:#444;
+
+}
+
+input[type=text],
+
+input[type=password]{
+
+width:100%;
+
+padding:12px;
+
+margin-top:8px;
+
+border:1px solid #ccc;
+
+border-radius:8px;
+
+font-size:15px;
+
+box-sizing:border-box;
+
+}
+
+.checkbox{
+
+margin-top:15px;
+
+display:flex;
+
+align-items:center;
+
+gap:8px;
+
+}
+
+button{
+
+width:100%;
+
+padding:12px;
+
+background:#007bff;
+
+border:none;
+
+border-radius:8px;
+
+color:white;
+
+font-size:16px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+margin-top:20px;
+
+}
+
+button:hover{
+
+background:#0056b3;
+
+transition:0.3s;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+<h2>
+
+Insurance Renewal & Analytics System
+
+</h2>
+
+<form action="LoginServlet" method="POST">
+
+<div>
+
+<label for="user">
+
+Username
+
+</label>
+
+<input type="text"
+
+id="user"
+
+name="user"
+
+placeholder="Enter Username"
+
+required>
+
+</div>
+
+
+<div style="margin-top:20px;">
+
+<label for="pass">
+
+Password
+
+</label>
+
+<input type="password"
+
+id="password"
+
+name="pass"
+
+placeholder="Enter Password"
+
+required>
+
+</div>
+
+
+<div class="checkbox">
+
+<input type="checkbox"
+
+id="showPassword">
+
+<label for="showPassword">
+
+Show Password
+
+</label>
+
+</div>
+
+
+<button type="submit"
+
+name="login">
+
+Login
+
+</button>
+
+</form>
+
+</div>
+
+</body>
+
 </html>

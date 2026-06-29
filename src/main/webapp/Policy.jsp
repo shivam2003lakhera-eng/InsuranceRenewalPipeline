@@ -22,10 +22,214 @@ List<Policy> policies =
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <title>Policy Management</title>
+
+<meta charset="UTF-8">
+
+<title>Policy Management</title>
+
+<style>
+
+body{
+
+font-family:Arial,sans-serif;
+
+background:#f4f6f9;
+
+margin:0;
+
+padding:30px;
+
+}
+
+.container{
+
+width:95%;
+
+margin:auto;
+
+}
+
+.form-card{
+
+background:white;
+
+padding:30px;
+
+border-radius:12px;
+
+box-shadow:
+0 2px 8px rgba(0,0,0,0.1);
+
+margin-bottom:30px;
+
+}
+
+.table-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:12px;
+
+box-shadow:
+0 2px 8px rgba(0,0,0,0.1);
+
+}
+
+h2{
+
+text-align:center;
+
+color:#333;
+
+margin-bottom:25px;
+
+}
+
+.form-group{
+
+margin-bottom:18px;
+
+}
+
+label{
+
+font-weight:bold;
+
+display:block;
+
+margin-bottom:8px;
+
+color:#444;
+
+}
+
+input,
+select{
+
+width:100%;
+
+padding:12px;
+
+border:1px solid #ccc;
+
+border-radius:8px;
+
+font-size:14px;
+
+box-sizing:border-box;
+
+}
+
+button{
+
+background:#007bff;
+
+color:white;
+
+border:none;
+
+padding:14px;
+
+width:100%;
+
+border-radius:8px;
+
+font-size:16px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+button:hover{
+
+background:#0056b3;
+
+transition:0.3s;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:15px;
+
+}
+
+th{
+
+background:#007bff;
+
+color:white;
+
+padding:12px;
+
+}
+
+td{
+
+padding:12px;
+
+text-align:center;
+
+border-bottom:1px solid #ddd;
+
+}
+
+tr:hover{
+
+background:#f1f1f1;
+
+}
+
+.edit-btn{
+
+background:#28a745;
+
+color:white;
+
+padding:8px 14px;
+
+border-radius:6px;
+
+text-decoration:none;
+
+font-size:14px;
+
+}
+
+.edit-btn:hover{
+
+background:#218838;
+
+}
+
+hr{
+
+border:none;
+
+height:1px;
+
+background:#ddd;
+
+margin:30px 0;
+
+}
+
+</style>
+
 </head>
 <body>
+    
+  <div class="container">
+
+  <div class="form-card">
 
 <%
 if (editPolicy != null) {
@@ -57,7 +261,13 @@ if (editPolicy != null) {
 }
 %>
 
-    <label>Client Name:</label><br>
+    <div class="form-group">
+
+<label>
+
+Client Name
+
+</label>
 
 <%
 if (editPolicy != null) {
@@ -95,17 +305,27 @@ if (editPolicy != null) {
     <%
 }
 %>
+
+    </div>
     
-    <label>Policy Number:</label><br>
+    <div class="form-group">
+
+<label>
+
+Policy Number
+
+</label>
     <input type="text"
        name="policy_number"
        value="<%= (editPolicy != null) ? editPolicy.getPolicyNumber() : "" %>"
        <%= (editPolicy != null) ? "disabled" : "" %>
        required>
 
-    <br><br>
+    </div>
 
-    <label>Policy Type:</label><br>
+    <div class="form-group">
+
+<label> Policy Type </label>
 
     <select name="policy_type"
         <%= (editPolicy != null) ? "disabled" : "" %>
@@ -138,10 +358,16 @@ if (editPolicy != null) {
     Vehicle
 </option>
     </select>
+    
+    </div>
 
-    <br><br>
+    <div class="form-group">
 
-    <label>Premium Amount:</label><br>
+<label>
+
+Premium Amount
+
+</label>
 
     <input type="number"
        step="0.01"
@@ -150,9 +376,15 @@ if (editPolicy != null) {
        value="<%= (editPolicy != null) ? editPolicy.getPremiumAmount() : "" %>"
        required>
 
-    <br><br>
+    </div>
 
-    <label>Premium Frequency:</label><br>
+    <div class="form-group">
+
+<label>
+
+Premium Frequency
+
+</label>
 
     <select name="premium_frequency" required>
 
@@ -185,9 +417,15 @@ if (editPolicy != null) {
     </option>
 
 </select>
-    <br><br>
+        </div>
 
-    <label>Start Date:</label><br>
+    <div class="form-group">
+
+<label>
+
+Start Date
+
+</label>
 
     <input type="date"
        name="start_date"
@@ -197,17 +435,29 @@ if (editPolicy != null) {
       <%= (editPolicy != null) ? "disabled" : "" %>
        required>
 
-    <br><br>
+    </div>
 
-    <label>Expiry Date:</label><br>
+  <div class="form-group">
+
+<label>
+
+Expiry Date
+
+</label>
 
     <input type="date"
        name="expiry_date"
        value="<%= (editPolicy != null) ? editPolicy.getExpiryDate() : "" %>"
        required>
-    <br><br>
+  </div>
 
-    <label>Policy Status:</label><br>
+   <div class="form-group">
+
+<label>
+
+Policy Status
+
+</label>
 
     <select name="policy_status" required>
 
@@ -241,7 +491,7 @@ if (editPolicy != null) {
 
 </select>
 
-    <br><br>
+   </div>
 
     <button type="submit"
         name="<%= (editPolicy != null) ? "update" : "insert" %>">
@@ -253,12 +503,18 @@ if (editPolicy != null) {
 </button>
 
 </form>
+            
+</div>
 
-<hr>
+<div class="table-card">
 
-<h2>Policy List</h2>
+<h2>
 
-<table border="1">
+Policy List
+
+</h2>
+
+<table>
 
     <tr>
         <th>Policy ID</th>
@@ -289,7 +545,7 @@ if (editPolicy != null) {
 
         <td><%=policy.getPolicyType()%></td>
 
-        <td><%=policy.getPremiumAmount()%></td>
+        <td> &#8377; <%=policy.getPremiumAmount()%> </td>
 
         <td><%=policy.getPremiumFrequency()%></td>
 
@@ -300,8 +556,13 @@ if (editPolicy != null) {
         <td><%=policy.getPolicyStatus()%></td>
         
         <td>
-        <a href="PolicyServlet?editId=<%=policy.getPolicyId()%>">
-          Edit </a>
+        <a class="edit-btn"
+
+        href="PolicyServlet?editId=<%=policy.getPolicyId()%>">
+
+        Edit
+
+        </a>
         </td>
 
     </tr>
@@ -313,5 +574,10 @@ if (editPolicy != null) {
 
 </table>
 
+    
+    </div>
+
+</div>
+    
 </body>
 </html>
