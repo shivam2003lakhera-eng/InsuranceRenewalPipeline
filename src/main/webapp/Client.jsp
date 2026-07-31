@@ -7,8 +7,7 @@
 
 <%@page import="java.util.List"%>
 
-<%@page import=
-"com.mycompany.insurancerenewalpipeline.Client"%>
+<%@page import="com.mycompany.insurancerenewalpipeline.model.Client"%>
 
 <%
 
@@ -293,6 +292,26 @@ margin:30px 0;
 
 }
 
+.success-message{
+
+background:#d4edda;
+
+color:#155724;
+
+padding:15px;
+
+border-radius:8px;
+
+margin-bottom:20px;
+
+border:1px solid #c3e6cb;
+
+font-weight:bold;
+
+text-align:center;
+
+}
+
 </style>
 
     </head>
@@ -318,6 +337,39 @@ if(editClient!=null){
 %>
 
 <h2>Add New Client</h2>
+<%
+
+String msg =
+
+(String)
+
+request.getAttribute(
+
+"msg");
+
+if(msg!=null){
+
+%>
+
+<div class="success-message">
+
+<%=msg.equals("insert")
+
+?
+
+"Client Added Successfully"
+
+:
+
+"Client Updated Successfully"%>
+
+</div>
+
+<%
+
+}
+
+%>
 
 <%
 

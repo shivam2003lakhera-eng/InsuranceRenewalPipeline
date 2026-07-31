@@ -4,6 +4,9 @@
  */
 package com.mycompany.insurancerenewalpipeline;
 
+import com.mycompany.insurancerenewalpipeline.model.Policy;
+import com.mycompany.insurancerenewalpipeline.model.Payment;
+import com.mycompany.insurancerenewalpipeline.model.Client;
 import java.io.IOException;
 import java.io.PrintWriter;
 import jakarta.servlet.ServletException;

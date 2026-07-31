@@ -4,6 +4,8 @@
  */
 package com.mycompany.insurancerenewalpipeline;
 
+import com.mycompany.insurancerenewalpipeline.model.Policy;
+import com.mycompany.insurancerenewalpipeline.model.Client;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;

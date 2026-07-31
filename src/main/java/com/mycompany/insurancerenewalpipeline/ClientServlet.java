@@ -2,9 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  */
+
 package com.mycompany.insurancerenewalpipeline;
 
-import java.sql.*;
+import com.mycompany.insurancerenewalpipeline.dao.ClientDAO;
+import com.mycompany.insurancerenewalpipeline.model.Client;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -18,232 +20,40 @@ import jakarta.servlet.RequestDispatcher;
 public class ClientServlet extends HttpServlet {
 
     // ================= VIEW + EDIT =================
-   @Override
+
+@Override
 protected void doGet(HttpServletRequest request,
-                     HttpServletResponse response)
+        HttpServletResponse response)
         throws ServletException, IOException {
 
     try {
 
-        Class.forName(
-                "com.mysql.cj.jdbc.Driver");
+        ClientDAO dao = new ClientDAO();
 
-        Connection con = DriverManager.getConnection(
+        String editId = request.getParameter("editId");
 
-                "jdbc:mysql://localhost:3306/Insurance_db",
+        if (editId != null) {
 
-                "root",
-
-                "2003");
-
-        ArrayList<Client> clients =
-                new ArrayList<>();
-
-
-        String editId =
-                request.getParameter("editId");
-
-
-        if(editId!=null){
-
-            PreparedStatement ps =
-
-                    con.prepareStatement(
-
-                    "SELECT * FROM Client " +
-
-                    "WHERE client_id=?");
-
-            ps.setInt(
-
-                    1,
-
+            Client editClient = dao.getClientById(
                     Integer.parseInt(editId));
 
-            ResultSet rs =
-                    ps.executeQuery();
-
-            if(rs.next()){
-
-                Client editClient =
-                        new Client();
-
-                editClient.setClientId(
-
-                        rs.getInt(
-
-                                "client_id"));
-
-                editClient.setClientName(
-
-                        rs.getString(
-
-                                "client_name"));
-
-                editClient.setDob(
-
-                        rs.getString(
-
-                                "dob"));
-                
-                editClient.setJoinDate(
-
-                        rs.getString(
-
-                                "join_date"));
-       
-
-                editClient.setMobileNo(
-
-                        rs.getString(
-
-                                "mobile_no"));
-
-                editClient.setEmail(
-
-                        rs.getString(
-
-                                "email"));
-
-                editClient.setAddress(
-
-                        rs.getString(
-
-                                "address"));
-
-                editClient.setCity(
-
-                        rs.getString(
-
-                                "city"));
-
-                editClient.setNominee(
-
-                        rs.getString(
-
-                                "nominee"));
-
-                editClient.setNomineeRelation(
-
-                        rs.getString(
-
-                                "nominee_relation"));
-
-                request.setAttribute(
-
-                        "editClient",
-
-                        editClient);
-
-            }
-
+            request.setAttribute("editClient", editClient);
         }
 
+        ArrayList<Client> clients = dao.getAllClients();
 
-        PreparedStatement ps =
+        request.setAttribute("clients", clients);
 
-                con.prepareStatement(
+        String msg = request.getParameter("msg");
 
-                        "SELECT * FROM Client");
-
-        ResultSet rs =
-                ps.executeQuery();
-
-
-        while(rs.next()){
-
-            Client c =
-                    new Client();
-
-            c.setClientId(
-
-                    rs.getInt(
-
-                            "client_id"));
-
-            c.setClientName(
-
-                    rs.getString(
-
-                            "client_name"));
-
-           
-             c.setDob(
-
-                    rs.getString(
-
-                            "dob"));
-
-            c.setMobileNo(
-
-                    rs.getString(
-
-                            "mobile_no"));
-
-            c.setEmail(
-
-                    rs.getString(
-
-                            "email"));
-            
-            c.setAddress(
-
-                    rs.getString(
-
-                            "address"));
-
-            c.setCity(
-
-                    rs.getString(
-
-                            "city"));
-
-            c.setJoinDate(
-
-                    rs.getString(
-
-                            "join_date"));
-
-            c.setNominee(
-
-                    rs.getString(
-
-                            "nominee"));
-
-            c.setNomineeRelation(
-
-                    rs.getString(
-
-                            "nominee_relation"));
-
-            clients.add(c);
-
-        }
-
-        request.setAttribute(
-
-                "clients",
-
-                clients);
-        
-        con.close();
-
+        request.setAttribute("msg", msg);
 
         RequestDispatcher rd =
+                request.getRequestDispatcher("Client.jsp");
 
-                request.getRequestDispatcher(
+        rd.forward(request, response);
 
-                        "Client.jsp");
-
-        rd.forward(
-
-                request,
-
-                response);
-
-    }
-
-    catch(Exception e){
+    } catch (Exception e) {
 
         e.printStackTrace();
 
@@ -257,90 +67,69 @@ protected void doGet(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        response.setContentType("text/html");
+
+        ClientDAO dao = new ClientDAO();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-
-            Connection con = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/Insurance_db",
-                    "root",
-                    "2003"
-            );
-
+       
             // ================= UPDATE =================
-            if (request.getParameter("update") != null) {
+if (request.getParameter("update") != null) {
 
-                int id = Integer.parseInt(request.getParameter("id"));
-                String mobile = request.getParameter("mobile");
-                String email = request.getParameter("email");             
-                String address = request.getParameter("address");
-                String city = request.getParameter("city");
-                String nominee = request.getParameter("nominee");
-                String relation = request.getParameter("nominee_relation");
-               
-                PreparedStatement ps = con.prepareStatement(
-                        "UPDATE Client SET mobile_no=?, email=?, address=?, city=?, nominee=?, nominee_relation=? WHERE client_id=?"
-                );
+    Client client = new Client();
 
-                ps.setString(1, mobile);
-                ps.setString(2, email);
-                ps.setString(3, address);
-                ps.setString(4, city);
-                ps.setString(5, nominee);
-                ps.setString(6, relation);
-                ps.setInt(7, id);
+    client.setClientId(
+            Integer.parseInt(request.getParameter("id")));
 
-                int i = ps.executeUpdate();
-                
-                System.out.println("UPDATE");
+    client.setMobileNo(request.getParameter("mobile"));
+    client.setEmail(request.getParameter("email"));
+    client.setAddress(request.getParameter("address"));
+    client.setCity(request.getParameter("city"));
+    client.setNominee(request.getParameter("nominee"));
+    client.setNomineeRelation(
+            request.getParameter("nominee_relation"));
 
-                System.out.println(id);
 
-                con.close();
 
-                response.sendRedirect(
+    boolean success = dao.updateClient(client);
 
-                "ClientServlet");
-                return;
-            }
+    if (success) {
+
+        response.sendRedirect("ClientServlet?msg=update");
+
+    } else {
+
+        response.sendRedirect("ClientServlet?msg=error");
+
+    }
+
+    return;
+}
 
             // ================= INSERT =================
-            String name = request.getParameter("client_name");
-            String dob = request.getParameter("dob");            
-            String mobile = request.getParameter("mobile_no");
-            String email = request.getParameter("email");
-            String address = request.getParameter("address");
-            String city = request.getParameter("city");
-            String nominee = request.getParameter("nominee");
-            String relation = request.getParameter("nominee_relation");
+            Client client = new Client();
 
-            PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO Client " +
-                    "(client_name, DOB, mobile_no, email, address, city, join_date, nominee, nominee_relation) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, CURDATE(), ?, ?)"
-            );
+client.setClientName(request.getParameter("client_name"));
+client.setDob(request.getParameter("dob"));
+client.setMobileNo(request.getParameter("mobile_no"));
+client.setEmail(request.getParameter("email"));
+client.setAddress(request.getParameter("address"));
+client.setCity(request.getParameter("city"));
+client.setNominee(request.getParameter("nominee"));
+client.setNomineeRelation(request.getParameter("nominee_relation"));
 
-            ps.setString(1, name);
-            ps.setString(2, dob);
-            ps.setString(3, mobile);
-            ps.setString(4, email);
-            ps.setString(5, address);
-            ps.setString(6, city);          
-            ps.setString(7, nominee);
-            ps.setString(8, relation);
+boolean success = dao.addClient(client);
 
-            int i = ps.executeUpdate();
-            
-            System.out.println("INSERT");
+if (success) {
 
-            con.close();
+    response.sendRedirect("ClientServlet?msg=insert");
 
-            response.sendRedirect(
+} else {
 
-            "ClientServlet");
+    response.sendRedirect("ClientServlet?msg=error");
 
+}
+return;
         } catch (Exception e) {
-           e.printStackTrace();        
-        }
+    throw new ServletException(e);
+}
     }
 }
