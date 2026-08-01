@@ -5,8 +5,8 @@
 --%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
-<%@page import="com.mycompany.insurancerenewalpipeline.Client"%>
-<%@page import="com.mycompany.insurancerenewalpipeline.Policy"%>
+<%@page import="com.mycompany.insurancerenewalpipeline.model.Client"%>
+<%@page import="com.mycompany.insurancerenewalpipeline.model.Policy"%>
 
 <%
 Policy editPolicy =
@@ -279,6 +279,10 @@ if (editPolicy != null) {
 
 <br><br>
 
+<input type="hidden"
+       name="client_id"
+       value="<%= editPolicy.getClientId() %>">
+
 <%
 } else {
 %>
@@ -307,6 +311,33 @@ if (editPolicy != null) {
 %>
 
     </div>
+
+<div class="form-group">
+
+<label>Old Policy ID (Renewal Only)</label>
+
+<input type="number"
+       name="old_policy_id"
+       min="1"
+       placeholder="Leave blank for new policy"
+       value="<%= (editPolicy != null && editPolicy.getOldPolicyId() != 0)
+                    ? editPolicy.getOldPolicyId()
+                    : "" %>"
+       <%= (editPolicy != null) ? "disabled" : "" %>>
+
+<%
+if (editPolicy != null) {
+%>
+
+<input type="hidden"
+       name="old_policy_id"
+       value="<%= editPolicy.getOldPolicyId() %>">
+
+<%
+}
+%>
+
+</div>
     
     <div class="form-group">
 
@@ -320,6 +351,18 @@ Policy Number
        value="<%= (editPolicy != null) ? editPolicy.getPolicyNumber() : "" %>"
        <%= (editPolicy != null) ? "disabled" : "" %>
        required>
+    
+    <%
+if (editPolicy != null) {
+%>
+
+<input type="hidden"
+       name="policy_number"
+       value="<%= editPolicy.getPolicyNumber() %>">
+
+<%
+}
+%>
 
     </div>
 
@@ -434,6 +477,18 @@ Start Date
                    : "" %>"
       <%= (editPolicy != null) ? "disabled" : "" %>
        required>
+    
+    <%
+if(editPolicy != null){
+%>
+
+<input type="hidden"
+       name="start_date"
+       value="<%= editPolicy.getStartDate() %>">
+
+<%
+}
+%>
 
     </div>
 
@@ -453,46 +508,41 @@ Expiry Date
 
    <div class="form-group">
 
-<label>
+<label>Policy Status</label>
 
-Policy Status
+<select name="policy_status" required>
 
-</label>
-
-    <select name="policy_status" required>
-
-    <option value="Active"
+    <option value="ACTIVE"
         <%= (editPolicy != null &&
-             "Active".equals(editPolicy.getPolicyStatus()))
+             "ACTIVE".equals(editPolicy.getPolicyStatus()))
              ? "selected" : "" %>>
         Active
     </option>
 
-    <option value="Lapsed"
+    <option value="RENEWED"
         <%= (editPolicy != null &&
-             "Lapsed".equals(editPolicy.getPolicyStatus()))
+             "RENEWED".equals(editPolicy.getPolicyStatus()))
              ? "selected" : "" %>>
-        Lapsed
+        Renewed
     </option>
 
-    <option value="Expired"
+    <option value="EXPIRED"
         <%= (editPolicy != null &&
-             "Expired".equals(editPolicy.getPolicyStatus()))
+             "EXPIRED".equals(editPolicy.getPolicyStatus()))
              ? "selected" : "" %>>
         Expired
     </option>
 
-    <option value="Closed"
+    <option value="CANCELLED"
         <%= (editPolicy != null &&
-             "Closed".equals(editPolicy.getPolicyStatus()))
+             "CANCELLED".equals(editPolicy.getPolicyStatus()))
              ? "selected" : "" %>>
-        Closed
+        Cancelled
     </option>
 
 </select>
 
-   </div>
-
+</div>
     <button type="submit"
         name="<%= (editPolicy != null) ? "update" : "insert" %>">
 
@@ -519,6 +569,7 @@ Policy List
     <tr>
         <th>Policy ID</th>
         <th>Policy Number</th>
+        <th>Old Policy ID</th>
         <th>Client Name</th>
         <th>Type</th>
         <th>Premium</th>
@@ -540,6 +591,8 @@ Policy List
         <td><%=policy.getPolicyId()%></td>
 
         <td><%=policy.getPolicyNumber()%></td>
+        
+        <td><%=policy.getOldPolicyId()%></td>
 
         <td><%=policy.getClientName()%></td>
 

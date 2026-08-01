@@ -3,10 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.insurancerenewalpipeline.model;
+import com.mycompany.insurancerenewalpipeline.model.Client;
 
 public class Policy {
 
     private int policyId;
+    private int oldPolicyId;
     private String policyNumber;
     private int clientId;
     private String clientName;
@@ -26,6 +28,14 @@ public class Policy {
 
     public void setPolicyId(int policyId) {
         this.policyId = policyId;
+    }
+    
+    public int getOldPolicyId() {
+        return oldPolicyId;
+    }
+
+    public void setOldPolicyId(int oldPolicyId) {
+        this.oldPolicyId = oldPolicyId;
     }
 
     public String getPolicyNumber() {
