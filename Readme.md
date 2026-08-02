@@ -246,11 +246,11 @@ to maintain renewal history.
 
 
 
-!\[Client Form](screenshots/clientForm.png)
+\[Client Form](screenshots/clientForm.png)
 
 
 
-!\[Client List](screenshots/clientList.png)
+\[Client List](screenshots/clientList.png)
 
 
 
@@ -266,7 +266,7 @@ to maintain renewal history.
 
 
 
-!\[Policy Form](screenshots/policyForm.png)
+\[Policy Form](screenshots/policyForm.png)
 
 
 
@@ -274,7 +274,7 @@ to maintain renewal history.
 
 
 
-!\[Policy List](screenshots/policyList.png)
+\[Policy List](screenshots/policyList.png)
 
 
 
@@ -290,7 +290,7 @@ to maintain renewal history.
 
 
 
-!\[Payment Form](screenshots/paymentForm.png)
+\[Payment Form](screenshots/paymentForm.png)
 
 
 
@@ -298,7 +298,7 @@ to maintain renewal history.
 
 
 
-!\[Payment List](screenshots/paymentList.png)
+\[Payment List](screenshots/paymentList.png)
 
 
 
