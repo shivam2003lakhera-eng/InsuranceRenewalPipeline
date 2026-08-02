@@ -6,7 +6,6 @@ package com.mycompany.insurancerenewalpipeline;
 
 import com.mycompany.insurancerenewalpipeline.dao.PolicyDAO;
 import com.mycompany.insurancerenewalpipeline.dao.ClientDAO;
-import com.mycompany.insurancerenewalpipeline.model.Client;
 import com.mycompany.insurancerenewalpipeline.model.Policy;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;

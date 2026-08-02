@@ -5,21 +5,20 @@
 --%>
 
 <%@page import="java.util.List"%>
-<%@page import="com.mycompany.insurancerenewalpipeline.Policy"%>
-<%@page import="com.mycompany.insurancerenewalpipeline.Payment"%>
+<%@page import="com.mycompany.insurancerenewalpipeline.model.Policy"%>
+<%@page import="com.mycompany.insurancerenewalpipeline.model.Payment"%>
 <%
 Payment editPayment =
     (Payment) request.getAttribute("editPayment");
-%>
-<%
-    List<Policy> policies =
-        (List<Policy>) request.getAttribute("policies");
+
+List<Policy> policies =
+    (List<Policy>) request.getAttribute("policies");
 %>        
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>
-    <<head>
+    <head>
 
 <meta charset="UTF-8">
 
@@ -150,6 +149,11 @@ transition:0.3s;
 
 }
 
+.table-responsive{
+    width:100%;
+    overflow-x:auto;
+}
+
 table{
 
 width:100%;
@@ -157,6 +161,8 @@ width:100%;
 border-collapse:collapse;
 
 margin-top:15px;
+
+min-width:1200px;
 
 }
 
@@ -267,22 +273,28 @@ if (editPayment != null) {
 } else {
 %>
 
-<!-- ADD MODE: dropdown -->
-<select name="policy_id" required>
+<select name="policy_id"
+        id="policySelect"
+        onchange="showClient()"
+        required>
 
-    <option value="">--Select Policy--</option>
-<% if (policies != null) {
-        for (Policy policy : policies) {
-    %>
+<option value="">--Select Policy--</option>
 
-    <option value="<%=policy.getPolicyId()%>">
-        <%=policy.getPolicyNumber()%>
-    </option>
+<%
+for(Policy policy : policies){
+%>
 
-    <%
-        }
-    }
-    %>
+<option
+value="<%=policy.getPolicyId()%>"
+data-client="<%=policy.getClientName()%>">
+
+<%=policy.getPolicyNumber()%>
+
+</option>
+
+<%
+}
+%>
 
 </select>
 
@@ -291,11 +303,35 @@ if (editPayment != null) {
 %>
 </div>
 
+<div class="form-group">
+<label>Client Name</label>
+
+<%
+if(editPayment != null){
+%>
+
+<input type="text"
+       value="<%= editPayment.getClientName() %>"
+       disabled>
+
+<%
+}else{
+%>
+
+<input type="text"
+       id="clientName"
+       disabled>
+
+<%
+}
+%>
+
+</div>
+
  <div class="form-group">
 
 <label> Payment Date </label>
 
-<Payment Date:<br>
 <%
 if (editPayment != null) {
 %>
@@ -343,37 +379,56 @@ if (editPayment != null) {
 
 <select name="payment_mode" required>
 
-<option value="Cash"
+<option value="CASH"
 <%= (editPayment != null &&
-     "Cash".equals(editPayment.getPaymentMode()))
-     ? "selected" : "" %>>
+"CASH".equals(editPayment.getPaymentMode()))
+? "selected" : "" %>>
 Cash
 </option>
 
 <option value="UPI"
 <%= (editPayment != null &&
-     "UPI".equals(editPayment.getPaymentMode()))
-     ? "selected" : "" %>>
+"UPI".equals(editPayment.getPaymentMode()))
+? "selected" : "" %>>
 UPI
 </option>
 
-<option value="Cheque"
+<option value="CARD"
 <%= (editPayment != null &&
-     "Cheque".equals(editPayment.getPaymentMode()))
-     ? "selected" : "" %>>
+"CARD".equals(editPayment.getPaymentMode()))
+? "selected" : "" %>>
+Card
+</option>
+
+<option value="CHEQUE"
+<%= (editPayment != null &&
+"CHEQUE".equals(editPayment.getPaymentMode()))
+? "selected" : "" %>>
 Cheque
 </option>
 
-<option value="Bank Transfer"
+<option value="NET_BANKING"
 <%= (editPayment != null &&
-     "Bank Transfer".equals(editPayment.getPaymentMode()))
-     ? "selected" : "" %>>
-Bank Transfer
+"NET_BANKING".equals(editPayment.getPaymentMode()))
+? "selected" : "" %>>
+Net Banking
 </option>
 
 </select>
 
  </div>
+
+<div class="form-group">
+
+<label>Transaction Reference</label>
+
+<input type="text"
+       name="transaction_reference"
+       value="<%= (editPayment != null)
+                ? editPayment.getTransactionReference()
+                : "" %>">
+
+</div>
 
  <div class="form-group">
 
@@ -381,25 +436,39 @@ Bank Transfer
 
 <select name="payment_status" required>
 
-<option value="Successful"
+<option value="PAID"
 <%= (editPayment != null &&
-     "Successful".equals(editPayment.getPaymentStatus()))
-     ? "selected" : "" %>>
-Successful
+"PAID".equals(editPayment.getPaymentStatus()))
+? "selected" : "" %>>
+Paid
 </option>
 
-<option value="Pending"
+<option value="PENDING"
 <%= (editPayment != null &&
-     "Pending".equals(editPayment.getPaymentStatus()))
-     ? "selected" : "" %>>
+"PENDING".equals(editPayment.getPaymentStatus()))
+? "selected" : "" %>>
 Pending
 </option>
 
-<option value="Failed"
+<option value="FAILED"
 <%= (editPayment != null &&
-     "Failed".equals(editPayment.getPaymentStatus()))
-     ? "selected" : "" %>>
+"FAILED".equals(editPayment.getPaymentStatus()))
+? "selected" : "" %>>
 Failed
+</option>
+
+<option value="VOID"
+<%= (editPayment != null &&
+"VOID".equals(editPayment.getPaymentStatus()))
+? "selected" : "" %>>
+Void
+</option>
+
+<option value="REVERSED"
+<%= (editPayment != null &&
+"REVERSED".equals(editPayment.getPaymentStatus()))
+? "selected" : "" %>>
+Reversed
 </option>
 
 </select>
@@ -431,8 +500,10 @@ Failed
 
 
 </div>
-
-<div class="table-card">
+            
+<div class="table-card"> 
+    
+<div class="table-responsive">
 
 <h2>
 
@@ -449,6 +520,7 @@ Payment List
     <th>Payment Date</th>
     <th>Amount</th>
     <th>Mode</th>
+    <th>Transaction Reference</th>
     <th>Status</th>
     <th>Remark</th>
     <th>Action</th>
@@ -476,6 +548,11 @@ if (payments != null) {
     <td> &#8377; <%=payment.getPaymentAmount()%></td>
 
     <td><%=payment.getPaymentMode()%></td>
+    
+    <td><%= payment.getTransactionReference() == null
+        ? ""
+        : payment.getTransactionReference() %>
+    </td>
 
     <td><%=payment.getPaymentStatus()%></td>
 
@@ -500,6 +577,18 @@ if (payments != null) {
 </div>
 
 </div>
+
+</div>
+
+<script>
+function showClient(){
+
+    var select = document.getElementById("policySelect");
+    var client = select.options[select.selectedIndex].getAttribute("data-client");
+
+    document.getElementById("clientName").value = client == null ? "" : client;
+}
+</script>
 
     </body>
 </html>

@@ -9,19 +9,20 @@ package com.mycompany.insurancerenewalpipeline.model;
  * @author SHIVAM
  */
 public class Payment {
-    
-private int paymentId;
-private int policyId;
-private String policyNumber;
-private int clientId;
-private String clientName;
-private String paymentDate;
-private double paymentAmount;
-private String paymentMode;
-private String paymentStatus;
-private String remark;
-    
-public Payment() {
+
+    private int paymentId;
+    private int policyId;
+    private String policyNumber;
+    private int clientId;
+    private String clientName;
+    private String paymentDate;
+    private double paymentAmount;
+    private String paymentMode;
+    private String transactionReference;
+    private String paymentStatus;
+    private String remark;
+
+    public Payment() {
     }
 
     public int getPaymentId() {
@@ -32,16 +33,16 @@ public Payment() {
         this.paymentId = paymentId;
     }
 
-    public String getPolicyNumber() {
-        return policyNumber;
-    }
-    
     public int getPolicyId() {
-    return policyId;
+        return policyId;
     }
 
     public void setPolicyId(int policyId) {
-    this.policyId = policyId;
+        this.policyId = policyId;
+    }
+
+    public String getPolicyNumber() {
+        return policyNumber;
     }
 
     public void setPolicyNumber(String policyNumber) {
@@ -88,14 +89,22 @@ public Payment() {
         this.paymentMode = paymentMode;
     }
 
+    public String getTransactionReference() {
+        return transactionReference;
+    }
+
+    public void setTransactionReference(String transactionReference) {
+        this.transactionReference = transactionReference;
+    }
+
     public String getPaymentStatus() {
         return paymentStatus;
     }
-    
+
     public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
     }
-    
+
     public String getRemark() {
         return remark;
     }

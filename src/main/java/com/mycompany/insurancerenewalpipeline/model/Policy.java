@@ -3,7 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.insurancerenewalpipeline.model;
-import com.mycompany.insurancerenewalpipeline.model.Client;
+
+import java.time.LocalDate;
 
 public class Policy {
 
