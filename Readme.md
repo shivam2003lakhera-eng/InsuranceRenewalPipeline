@@ -224,83 +224,22 @@ to maintain renewal history.
 
 \---
 
+## Screenshots
 
+### Client Management
+![Client](screenshots/clientList.png)
+![Client](screenshots/clientForm.png)
 
-\# Screenshots
+### Policy Management
+![Policy](screenshots/policyList.png)
+![Policy](screenshots/policyForm.png)
 
+### Payment Management
+![Payment](screenshots/paymentList.png)
+![Payment](screenshots/paymentForm.png)
 
-
-\## Home Page
-
-
-
-!\[Home](screenshots/Home.png)
-
-
-
-\---
-
-
-
-\## Client Management
-
-
-
-\[Client Form](screenshots/clientForm.png)
-
-
-
-\[Client List](screenshots/clientList.png)
-
-
-
-\---
-
-
-
-\## Policy Management
-
-
-
-\### Add Policy
-
-
-
-\[Policy Form](screenshots/policyForm.png)
-
-
-
-\### Policy List
-
-
-
-\[Policy List](screenshots/policyList.png)
-
-
-
-\---
-
-
-
-\## Payment Management
-
-
-
-\### Add Payment
-
-
-
-\[Payment Form](screenshots/paymentForm.png)
-
-
-
-\### Payment List
-
-
-
-\[Payment List](screenshots/paymentList.png)
-
-
+### Dashboard
+![Dashboard](screenshots/Home.png)
 
 \---
 
