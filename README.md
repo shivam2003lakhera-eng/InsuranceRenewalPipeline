@@ -1,7 +1,6 @@
 # Insurance Renewal & Analytics Data Pipeline
 
 > **A Production-Grade Full-Stack Enterprise Application Integrating Java Servlets, JSP, JDBC, MySQL, and a Python Pandas ETL Data Pipeline.**
-> *Designed for real-world enterprise operations, academic project defense (MCA/B.Tech), and technical interviews.*
 
 ---
 
