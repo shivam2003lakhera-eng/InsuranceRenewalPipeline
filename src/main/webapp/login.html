@@ -1,197 +1,89 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Insurance Renewal &amp; Analytics Data Pipeline</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #334155;
-        }
-        .login-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 440px;
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-            overflow: hidden;
-        }
-        .card-header {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            padding: 32px 28px;
-            text-align: center;
-            color: white;
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 4px 12px;
-            border-radius: 9999px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-        .card-header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            line-height: 1.3;
-        }
-        .card-header p {
-            font-size: 13px;
-            opacity: 0.9;
-            margin-top: 6px;
-        }
-        .card-body {
-            padding: 32px 28px;
-        }
-        .alert {
-            padding: 12px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        .alert-error {
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-        .alert-success {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 6px;
-        }
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #1e293b;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-        .checkbox-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 24px;
-            color: #64748b;
-        }
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-        }
-        button[type="submit"] {
-            width: 100%;
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 13px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-        }
-        button[type="submit"]:hover {
-            background: #1d4ed8;
-        }
-        button[type="submit"]:active {
-            transform: scale(0.99);
-        }
-        .credentials-card {
-            margin-top: 24px;
-            padding: 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #64748b;
-        }
-        .credentials-card strong {
-            color: #334155;
-        }
-        .cred-item {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 4px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        }
-    </style>
+    <meta name="theme-color" content="#596B3F">
+    <title>Admin Login - Insurance Data Pipeline</title>
+    <link rel="stylesheet" href="assets/css/app.css">
 </head>
-<body>
+<body class="login-page">
 
 <div class="login-card">
-    <div class="card-header">
-        <span class="badge">Enterprise Admin Portal</span>
+
+    <header class="card-header">
+        <div class="brand-mark" aria-hidden="true">IR</div>
+        <span class="portal-label">Enterprise Admin Portal</span>
         <h1>Insurance Renewal &amp; Analytics</h1>
         <p>Operational Management &amp; Data Pipeline System</p>
-    </div>
+    </header>
 
-    <div class="card-body">
-        <div id="alertError" class="alert alert-error"></div>
-        <div id="alertSuccess" class="alert alert-success"></div>
+    <main class="card-body">
+
+        <div id="alertError"
+             class="login-alert login-alert-error"
+             role="alert"
+             aria-live="polite"></div>
+
+        <div id="alertSuccess"
+             class="login-alert login-alert-success"
+             role="status"
+             aria-live="polite"></div>
 
         <form action="LoginServlet" method="POST">
+
             <div class="form-group">
                 <label for="user">Admin Username</label>
-                <input type="text" id="user" name="user" placeholder="Enter username" required autofocus autocomplete="username">
+                <input
+                    type="text"
+                    id="user"
+                    name="user"
+                    placeholder="Enter your username"
+                    required
+                    autofocus
+                    autocomplete="username">
             </div>
 
             <div class="form-group">
                 <label for="pass">Admin Password</label>
-                <input type="password" id="pass" name="pass" placeholder="Enter password" required autocomplete="current-password">
+                <input
+                    type="password"
+                    id="pass"
+                    name="pass"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password">
             </div>
 
             <div class="checkbox-row">
-                <label class="checkbox-label">
-                    <input type="checkbox" id="showPass" onclick="togglePass()"> Show Password
+                <label class="checkbox-label" for="showPass">
+                    <input
+                        type="checkbox"
+                        id="showPass"
+                        onclick="togglePass()">
+                    Show password
                 </label>
             </div>
 
-            <button type="submit" name="login">Authenticate &amp; Launch Portal</button>
+            <button type="submit" name="login" class="login-submit">
+                Sign In to Admin Portal
+            </button>
+
         </form>
 
-           </div>
+        <footer class="login-footer">
+            Authorized administrative access only.
+        </footer>
+
+    </main>
 </div>
 
 <script>
     function togglePass() {
-        const p = document.getElementById("pass");
-        p.type = p.type === "password" ? "text" : "password";
+        const passwordInput = document.getElementById("pass");
+        passwordInput.type =
+            passwordInput.type === "password" ? "text" : "password";
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -201,25 +93,28 @@
     const errBox = document.getElementById("alertError");
     const sucBox = document.getElementById("alertSuccess");
 
+    const errorMessages = {
+        invalid_credentials:
+            "Invalid username or password. Please verify your credentials.",
+        unauthorized:
+            "Session expired or access denied. Please log in again.",
+        empty_fields:
+            "Both username and password are required."
+    };
+
     if (err) {
         errBox.style.display = "block";
-        if (err === "invalid_credentials") {
-            errBox.textContent = "Invalid username or password. Please verify credentials.";
-        } else if (err === "unauthorized") {
-            errBox.textContent = "Session expired or access denied. Please login first.";
-        } else if (err === "empty_fields") {
-            errBox.textContent = "Both username and password are required.";
-        } else {
-            errBox.textContent = "Authentication error: " + err;
-        }
+        errBox.textContent =
+            errorMessages[err] || "Authentication failed. Please try again.";
     }
 
     if (msg) {
         sucBox.style.display = "block";
+
         if (msg === "logged_out") {
             sucBox.textContent = "You have been logged out successfully.";
         } else {
-            sucBox.textContent = msg;
+            sucBox.textContent = "Your request was completed successfully.";
         }
     }
 </script>
