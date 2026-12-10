@@ -1,7 +1,6 @@
 # Insurance Renewal & Analytics Data Pipeline
 
 > **A Production-Grade Full-Stack Enterprise Application Integrating Java Servlets, JSP, JDBC, MySQL, and a Python Pandas ETL Data Pipeline.**
-> *Designed for real-world enterprise operations, academic project defense (MCA/B.Tech), and technical interviews.*
 
 ---
 
@@ -321,16 +320,6 @@ pytest tests/ -v
 | **Renewal Risk Modeling** | Multi-factor risk algorithm calculates policy lapse probability using expiry horizon, payment compliance ratio, and bounced transaction penalties. |
 | **Idempotent Loading** | MySQL `ON DUPLICATE KEY UPDATE` ensures pipeline can be re-run indefinitely without generating duplicate reporting records. |
 | **Automation Ready** | Includes Windows batch script (`run_pipeline.bat`) and task scheduler script (`schedule_pipeline.bat`) for unattended cron/scheduled execution. |
-
----
-
-## 🎓 Academic Defense & MCA Project Highlights
-
-When presenting this project in a viva or interview:
-1. **Explain the Decoupled Architecture**: Explain why high-volume analytics should never run directly on the transactional database. OLTP requires fast index-backed inserts/updates; OLAP queries aggregate millions of rows and would lock transactional tables.
-2. **Explain the Star Schema**: Discuss how `dim_client` and `dim_policy` surround `fact_payment`, allowing multi-dimensional rollups across time, geography, policy type, and client demographics.
-3. **Walk Through the Renewal Transaction**: Show how `PolicyServlet` guarantees database consistency by locking the old record, updating it to `RENEWED`, and inserting the renewed record with `parent_policy_id` inside a single commit.
-4. **Discuss the Data Quality Audit Table**: Explain that enterprise pipelines do not simply crash when encountering bad data—they quarantine/reject corrupted records, log detailed audit reasons in `data_quality_audit`, and proceed with valid records under `COMPLETED_WITH_ISSUES` status.
 
 ---
 
