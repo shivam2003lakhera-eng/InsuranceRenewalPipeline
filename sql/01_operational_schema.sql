@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS Payment (
     CONSTRAINT chk_payment_amount CHECK (payment_amount > 0),
     CONSTRAINT chk_payment_status CHECK (payment_status IN ('COMPLETED', 'PENDING', 'FAILED', 'VOID', 'REVERSED')),
     CONSTRAINT chk_payment_mode CHECK (payment_mode IN ('Cash', 'Credit Card', 'Debit Card', 'Net Banking', 'UPI', 'Cheque')),
+    CONSTRAINT uq_payment_transaction_ref UNIQUE (transaction_ref),
     INDEX idx_payment_policy (policy_id),
     INDEX idx_payment_client (client_id),
     INDEX idx_payment_date (payment_date),
