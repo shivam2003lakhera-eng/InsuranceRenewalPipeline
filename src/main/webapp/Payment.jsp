@@ -1,4 +1,4 @@
-﻿<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
 <%@page import="com.mycompany.insurancerenewalpipeline.Policy"%>
 <%@page import="com.mycompany.insurancerenewalpipeline.Payment"%>
@@ -42,10 +42,20 @@
     <% } %>
 
     <% if (error != null) { %>
-        <div class="alert alert-error">
-            Error: <%= error %>
-        </div>
-    <% } %>
+    <div class="alert alert-error">
+        <% if ("payment_status_locked".equals(error)) { %>
+            This payment has already been VOID or REVERSED. Further status changes are not allowed.
+        <% } else if ("invalid_amount".equals(error)) { %>
+            Payment amount must be greater than zero.
+        <% } else if ("invalid_policy".equals(error)) { %>
+            The selected policy is invalid.
+	<% } else if ("duplicate_transaction_ref".equals(error)) { %>
+        This transaction reference already exists. Please enter a unique transaction reference.
+        <% } else { %>
+            An error occurred while processing the payment. Please check the server logs.
+        <% } %>
+    </div>
+<% } %>
 
     <!-- RECORD / UPDATE PAYMENT -->
 
@@ -128,9 +138,7 @@
                         <option value="COMPLETED" <%= (editPayment != null && "COMPLETED".equalsIgnoreCase(editPayment.getPaymentStatus())) ? "selected" : "" %>>COMPLETED</option>
                         <option value="PENDING" <%= (editPayment != null && "PENDING".equalsIgnoreCase(editPayment.getPaymentStatus())) ? "selected" : "" %>>PENDING</option>
                         <option value="FAILED" <%= (editPayment != null && "FAILED".equalsIgnoreCase(editPayment.getPaymentStatus())) ? "selected" : "" %>>FAILED</option>
-                        <option value="VOID" <%= (editPayment != null && "VOID".equalsIgnoreCase(editPayment.getPaymentStatus())) ? "selected" : "" %>>VOID</option>
-                        <option value="REVERSED" <%= (editPayment != null && "REVERSED".equalsIgnoreCase(editPayment.getPaymentStatus())) ? "selected" : "" %>>REVERSED</option>
-                    </select>
+                                           </select>
                 </div>
 
                 <div class="form-group">
@@ -172,6 +180,49 @@
     <section class="card">
 
         <h2>Payment Transaction History</h2>
+
+<%
+    String paymentSearchValue = request.getAttribute("searchFilter") != null
+        ? request.getAttribute("searchFilter").toString()
+            .replace("&", "&amp;")
+            .replace("\"", "&quot;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+        : "";
+%>
+
+<form action="PaymentServlet" method="GET" class="search-bar payment-search-bar">
+
+    <input type="text"
+           name="search"
+           value="<%= paymentSearchValue %>"
+           placeholder="Search payments...">
+
+    <select name="mode">
+        <option value="ALL">All Payment Modes</option>
+        <option value="UPI" <%= "UPI".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>UPI</option>
+        <option value="Net Banking" <%= "Net Banking".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>Net Banking</option>
+        <option value="Debit Card" <%= "Debit Card".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>Debit Card</option>
+        <option value="Credit Card" <%= "Credit Card".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>Credit Card</option>
+        <option value="Cheque" <%= "Cheque".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>Cheque</option>
+        <option value="Cash" <%= "Cash".equals(request.getAttribute("modeFilter")) ? "selected" : "" %>>Cash</option>
+    </select>
+
+    <select name="status">
+        <option value="ALL">All Payment Statuses</option>
+        <option value="COMPLETED" <%= "COMPLETED".equals(request.getAttribute("statusFilter")) ? "selected" : "" %>>COMPLETED</option>
+        <option value="PENDING" <%= "PENDING".equals(request.getAttribute("statusFilter")) ? "selected" : "" %>>PENDING</option>
+        <option value="FAILED" <%= "FAILED".equals(request.getAttribute("statusFilter")) ? "selected" : "" %>>FAILED</option>
+        <option value="VOID" <%= "VOID".equals(request.getAttribute("statusFilter")) ? "selected" : "" %>>VOID</option>
+        <option value="REVERSED" <%= "REVERSED".equals(request.getAttribute("statusFilter")) ? "selected" : "" %>>REVERSED</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Apply Filters</button>
+
+    <a href="PaymentServlet" class="btn-cancel">Reset</a>
+
+</form>
+
 
         <div class="table-responsive">
             <table>
@@ -246,11 +297,12 @@
                         </td>
 
                         <td>
-                            <a href="PaymentServlet?editId=<%= pay.getPaymentId() %>"
-                               class="action-link btn-edit">
-                                Edit
-                            </a>
-
+                           <% if (canVoidOrReverse) { %>
+    <a href="PaymentServlet?editId=<%= pay.getPaymentId() %>"
+       class="action-link btn-edit">
+        Edit
+    </a>
+<% } %>
                             <% if (canVoidOrReverse) { %>
 
                                 <a href="PaymentServlet?voidId=<%= pay.getPaymentId() %>"

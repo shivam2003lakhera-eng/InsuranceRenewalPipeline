@@ -309,7 +309,7 @@
 
         <h2>Policy Directory &amp; Renewal Lineage</h2>
 
-        <form action="PolicyServlet" method="GET" class="search-bar">
+        <form action="PolicyServlet" method="GET" class="search-bar policy-search-bar">
 
             <input type="text" name="search"
                    placeholder="Search by policy number, client, or type..."
@@ -324,7 +324,7 @@
                 <option value="CANCELLED" <%= ("CANCELLED".equalsIgnoreCase(statusFilter)) ? "selected" : "" %>>Cancelled</option>
             </select>
 
-            <button type="submit">Apply Filters</button>
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
 
             <% if (searchKeyword != null || statusFilter != null) { %>
                 <a href="PolicyServlet" class="btn btn-secondary btn-cancel">

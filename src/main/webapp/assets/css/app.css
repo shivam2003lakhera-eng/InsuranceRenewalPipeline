@@ -4,21 +4,26 @@
    Shared Design System
    ========================================================= */
 
+
 /* 1. DESIGN TOKENS */
 :root {
-    --color-primary: #596B3F;
-    --color-primary-dark: #465532;
-    --color-secondary: #78875B;
-    --color-background: #F3F5EE;
-    --color-surface: #FFFFFF;
-    --color-text: #343A32;
-    --color-muted: #858B7C;
-    --color-border: #DDE2D5;
+    /* Primary brand colours */
+    --color-primary: #17324D;
+    --color-primary-dark: #102538;
+    --color-secondary: #167D83;
 
+    /* Surface colours: off-white dominates */
+    --color-background: #EDF2F3;
+    --color-surface: #FFFFFF;
+    --color-text: #263746;
+    --color-muted: #71808A;
+    --color-border: #D8E1E5;
+
+    /* Semantic colours */
     --color-success: #27845B;
     --color-warning: #D69A35;
     --color-danger: #C6534D;
-    --color-info: #647B72;
+    --color-info: #527D9B;
 
     /* Compatibility aliases for page-specific styles */
     --olive: var(--color-primary);
@@ -29,14 +34,17 @@
     --muted: var(--color-muted);
     --border: var(--color-border);
 
+    /* Typography */
     --font-family: "Segoe UI", Arial, sans-serif;
 
+    /* Shape */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
 
-    --shadow-sm: 0 1px 3px rgba(52, 58, 50, 0.06);
-    --shadow-md: 0 4px 12px rgba(52, 58, 50, 0.08);
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(23, 50, 77, 0.06);
+    --shadow-md: 0 4px 12px rgba(23, 50, 77, 0.08);
 
     --transition: 0.2s ease;
 }
@@ -295,14 +303,19 @@ button.btn {
 
 .btn-primary {
     color: #FFFFFF;
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    background: #193650;
+    border-color: #193650;
 }
 
 .btn-primary:hover {
     color: #FFFFFF;
-    background: var(--color-primary-dark);
-    border-color: var(--color-primary-dark);
+    background: #10283F;
+    border-color: #10283F;
+}
+
+.btn-primary:focus-visible {
+    outline: 3px solid rgba(22, 140, 145, 0.35);
+    outline-offset: 3px;
 }
 
 .btn-secondary {
@@ -331,14 +344,15 @@ button.btn {
 }
 
 .btn-outline {
-    color: var(--color-primary);
+    color: #193650;
     background: transparent;
-    border-color: var(--color-primary);
+    border-color: #193650;
 }
 
 .btn-outline:hover {
     color: #FFFFFF;
-    background: var(--color-primary);
+    background: #193650;
+    border-color: #193650;
 }
 
 .btn:disabled,
@@ -1190,6 +1204,53 @@ tbody tr:last-child td {
     background: var(--color-primary-dark);
 }
 
+.policy-search-bar button {
+    min-height: 42px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 650;
+}
+
+.policy-search-bar button:hover {
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+
+.payment-search-bar {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.payment-search-bar input {
+    flex: 1 1 260px;
+}
+
+.payment-search-bar select {
+    flex: 0 1 190px;
+}
+
+.payment-search-bar button {
+    min-height: 42px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-weight: 650;
+}
+
+.payment-search-bar button:hover {
+    background: #10283F;
+    border-color: #10283F;
+}
+
+.payment-search-bar .btn-cancel {
+    min-height: 42px;
+    padding: 9px 18px;
+}
+
+
 @media (max-width: 900px) {
     .client-page .form-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1398,18 +1459,18 @@ tbody tr:last-child td {
     margin-bottom: 24px;
     padding: 26px;
     background: #FFFFFF;
-    border: 1px solid #E3E7DD;
+    border: 1px solid #D8E1E5;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(52, 58, 50, 0.04);
+    box-shadow: 0 3px 12px rgba(23, 50, 77, 0.05);
 }
 
 .payment-page h2 {
-    color: #343A32;
+    color: #263746;
     font-size: 19px;
     font-weight: 700;
     margin: 0 0 22px;
     padding-bottom: 14px;
-    border-bottom: 1px solid #E8EBE3;
+    border-bottom: 1px solid #D8E1E5;
 }
 
 .payment-page .form-grid {
@@ -1425,7 +1486,7 @@ tbody tr:last-child td {
 }
 
 .payment-page .form-group label {
-    color: #51594B;
+    color: #263746;
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 8px;
@@ -1437,30 +1498,30 @@ tbody tr:last-child td {
     min-width: 0;
     min-height: 42px;
     padding: 10px 12px;
-    border: 1px solid #D6DCCF;
+    border: 1px solid #D8E1E5;
     border-radius: 7px;
     background: #FFFFFF;
-    color: #343A32;
+    color: #263746;
     font-family: inherit;
     font-size: 14px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .payment-page input:focus,
 .payment-page select:focus {
     outline: none;
-    border-color: #78875B;
-    box-shadow: 0 0 0 3px rgba(120, 135, 91, 0.13);
+    border-color: #167D83;
+    box-shadow: 0 0 0 3px rgba(22, 125, 131, 0.12);
 }
 
 .payment-page input[readonly] {
-    background: #F3F5EE;
-    color: #626A59;
+    background: #EDF2F3;
+    color: #71808A;
     cursor: not-allowed;
 }
 
 .payment-page .form-group input::placeholder {
-    color: #A0A697;
+    color: #8A969D;
 }
 
 .payment-page .payment-remarks {
@@ -1478,18 +1539,19 @@ tbody tr:last-child td {
 .payment-page .btn-submit {
     min-height: 42px;
     padding: 10px 20px;
-    border: 1px solid #596B3F;
+    border: 1px solid #193650;
     border-radius: 7px;
-    background: #596B3F;
+    background: #193650;
     color: #FFFFFF;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .payment-page .btn-submit:hover {
-    background: #485833;
+    background: #10283F;
+    border-color: #10283F;
 }
 
 .payment-page .btn-cancel {
@@ -1499,17 +1561,19 @@ tbody tr:last-child td {
     min-height: 42px;
     margin: 0;
     padding: 10px 18px;
-    border: 1px solid #D6DCCF;
+    border: 1px solid #D8E1E5;
     border-radius: 7px;
-    background: #F3F5EE;
-    color: #51594B;
+    background: #EDF2F3;
+    color: #263746;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .payment-page .btn-cancel:hover {
-    background: #E8EBE3;
+    background: #DCE7E9;
+    border-color: #C5D5D9;
 }
 
 .payment-page .alert {
@@ -1537,7 +1601,7 @@ tbody tr:last-child td {
 .payment-page .table-responsive {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #E5E9E0;
+    border: 1px solid #D8E1E5;
     border-radius: 8px;
 }
 
@@ -1550,21 +1614,21 @@ tbody tr:last-child td {
 
 .payment-page th {
     padding: 14px 12px;
-    background: #F3F5EE;
-    color: #51594B;
+    background: #EDF2F3;
+    color: #263746;
     text-align: left;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.35px;
     text-transform: uppercase;
-    border-bottom: 1px solid #DDE3D6;
+    border-bottom: 1px solid #D8E1E5;
     white-space: nowrap;
 }
 
 .payment-page td {
     padding: 13px 12px;
-    color: #51594B;
-    border-bottom: 1px solid #EDF0E9;
+    color: #52616B;
+    border-bottom: 1px solid #E7ECEE;
     white-space: nowrap;
     vertical-align: middle;
 }
@@ -1574,11 +1638,11 @@ tbody tr:last-child td {
 }
 
 .payment-page tbody tr:hover td {
-    background: #F8F9F5;
+    background: #F3F7F7;
 }
 
 .payment-page td strong {
-    color: #343A32;
+    color: #263746;
     font-weight: 650;
 }
 
@@ -1636,12 +1700,12 @@ tbody tr:last-child td {
 }
 
 .payment-page .btn-edit {
-    background: #EDF0E8;
-    color: #52633C;
+    background: #E8EFF3;
+    color: #17324D;
 }
 
 .payment-page .btn-edit:hover {
-    background: #DDE4D4;
+    background: #D8E5EB;
 }
 
 .payment-page .btn-void {
@@ -1667,10 +1731,10 @@ tbody tr:last-child td {
 .payment-page .audit-note {
     margin: 16px 0 0;
     padding: 12px 14px;
-    border-left: 3px solid #78875B;
+    border-left: 3px solid #167D83;
     border-radius: 0 6px 6px 0;
-    background: #F3F5EE;
-    color: #697061;
+    background: #EDF2F3;
+    color: #52616B;
     font-size: 12px;
     line-height: 1.6;
     font-style: normal;
@@ -2658,7 +2722,7 @@ tbody tr:last-child td {
 .login-page .checkbox-label input {
     width: 15px;
     height: 15px;
-    accent-color: var(--olive);
+    accent-color: #168C91;
     cursor: pointer;
 }
 
@@ -2666,22 +2730,23 @@ tbody tr:last-child td {
     width: 100%;
     min-height: 45px;
     padding: 12px 16px;
-    border: 1px solid var(--olive);
+    border: 1px solid #193650;
     border-radius: 7px;
-    background: var(--olive);
-    color: var(--white);
+    background: #193650;
+    color: #FFFFFF;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .login-page .login-submit:hover {
-    background: #485832;
+    background: #10283F;
+    border-color: #10283F;
 }
 
 .login-page .login-submit:focus-visible {
-    outline: 3px solid rgba(120, 135, 91, 0.35);
+    outline: 3px solid rgba(22, 140, 145, 0.35);
     outline-offset: 3px;
 }
 

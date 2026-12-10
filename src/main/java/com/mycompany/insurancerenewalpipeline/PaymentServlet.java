@@ -29,7 +29,9 @@ public class PaymentServlet extends HttpServlet {
         String voidId = request.getParameter("voidId");
         String reverseId = request.getParameter("reverseId");
         String policyFilter = request.getParameter("policy_id");
-        String statusFilter = request.getParameter("status");
+	String searchFilter = request.getParameter("search");
+	String modeFilter = request.getParameter("mode");
+	String statusFilter = request.getParameter("status");
 
         Connection con = null;
         PreparedStatement ps = null;
@@ -42,19 +44,35 @@ public class PaymentServlet extends HttpServlet {
             // Handle VOID Action
             // -----------------------------------------------------------------
             if (voidId != null && !voidId.trim().isEmpty()) {
-                handleUpdatePaymentStatus(con, Integer.parseInt(voidId.trim()), "VOID", "Payment voided by administrator");
-                response.sendRedirect("PaymentServlet?msg=payment_voided");
-                return;
-            }
+    boolean updated = handleUpdatePaymentStatus(
+            con,
+            Integer.parseInt(voidId.trim()),
+            "VOID",
+            "Payment voided by administrator"
+    );
+
+    response.sendRedirect(updated
+            ? "PaymentServlet?msg=payment_voided"
+            : "PaymentServlet?error=payment_status_locked");
+    return;
+}
 
             // -----------------------------------------------------------------
             // Handle REVERSED Action
             // -----------------------------------------------------------------
             if (reverseId != null && !reverseId.trim().isEmpty()) {
-                handleUpdatePaymentStatus(con, Integer.parseInt(reverseId.trim()), "REVERSED", "Payment reversed / refunded");
-                response.sendRedirect("PaymentServlet?msg=payment_reversed");
-                return;
-            }
+    boolean updated = handleUpdatePaymentStatus(
+            con,
+            Integer.parseInt(reverseId.trim()),
+            "REVERSED",
+            "Payment reversed / refunded"
+    );
+
+    response.sendRedirect(updated
+            ? "PaymentServlet?msg=payment_reversed"
+            : "PaymentServlet?error=payment_status_locked");
+    return;
+}
 
             // -----------------------------------------------------------------
             // Fetch Active/Eligible Policies for Dropdown
@@ -104,15 +122,38 @@ public class PaymentServlet extends HttpServlet {
 
             List<Object> params = new ArrayList<>();
 
-            if (policyFilter != null && !policyFilter.trim().isEmpty()) {
-                paymentSql.append("AND p.policy_id = ? ");
-                params.add(Integer.parseInt(policyFilter.trim()));
-            }
+            if (searchFilter != null && !searchFilter.trim().isEmpty()) {                String searchValue = "%" + searchFilter.trim() + "%";
 
-            if (statusFilter != null && !statusFilter.trim().isEmpty() && !statusFilter.equalsIgnoreCase("ALL")) {
-                paymentSql.append("AND p.payment_status = ? ");
-                params.add(statusFilter.trim().toUpperCase());
-            }
+    paymentSql.append(
+        "AND (CAST(p.payment_id AS CHAR) LIKE ? "
+        + "OR CAST(p.policy_id AS CHAR) LIKE ? "
+        + "OR po.policy_number LIKE ? "
+        + "OR CAST(p.client_id AS CHAR) LIKE ? "
+        + "OR c.client_name LIKE ? "
+        + "OR CAST(p.payment_date AS CHAR) LIKE ? "
+        + "OR CAST(p.payment_amount AS CHAR) LIKE ? "
+        + "OR p.payment_mode LIKE ? "
+        + "OR p.payment_status LIKE ? "
+        + "OR p.transaction_ref LIKE ? "
+        + "OR p.remark LIKE ?) "
+    );
+
+    for (int i = 0; i < 11; i++) {
+        params.add(searchValue);
+    }
+}
+
+if (modeFilter != null && !modeFilter.trim().isEmpty()
+        && !modeFilter.equalsIgnoreCase("ALL")) {
+    paymentSql.append("AND p.payment_mode = ? ");
+    params.add(modeFilter.trim());
+}
+
+if (statusFilter != null && !statusFilter.trim().isEmpty()
+        && !statusFilter.equalsIgnoreCase("ALL")) {
+    paymentSql.append("AND p.payment_status = ? ");
+    params.add(statusFilter.trim().toUpperCase());
+}
 
             paymentSql.append("ORDER BY p.payment_date DESC, p.payment_id DESC");
 
@@ -131,6 +172,9 @@ public class PaymentServlet extends HttpServlet {
             request.setAttribute("editPayment", editPayment);
             request.setAttribute("msg", request.getParameter("msg"));
             request.setAttribute("error", request.getParameter("error"));
+	    request.setAttribute("searchFilter", searchFilter);
+	    request.setAttribute("modeFilter", modeFilter);
+	    request.setAttribute("statusFilter", statusFilter);
 
             RequestDispatcher rd = request.getRequestDispatcher("Payment.jsp");
             rd.forward(request, response);
@@ -187,12 +231,58 @@ public class PaymentServlet extends HttpServlet {
                 response.sendRedirect("PaymentServlet?error=invalid_policy");
                 return;
             }
+	// -----------------------------------------------------------------
+// Transaction Reference Validation
+// -----------------------------------------------------------------
+
+boolean isUpdate = request.getParameter("update") != null;
+int paymentId = 0;
+
+if (isUpdate) {
+    paymentId = Integer.parseInt(request.getParameter("payment_id"));
+}
+
+// Normalize transaction reference
+if (transactionRef != null) {
+    transactionRef = transactionRef.trim();
+
+    if (transactionRef.isEmpty()) {
+        transactionRef = null;
+    }
+}
+
+// Generate reference for new payments when not provided
+if (!isUpdate && transactionRef == null) {
+    transactionRef = "TXN-" + System.currentTimeMillis();
+}
+
+// Check whether another payment already uses this reference
+if (transactionRef != null) {
+
+    String duplicateSql =
+            "SELECT payment_id FROM Payment "
+            + "WHERE transaction_ref = ? AND payment_id <> ?";
+
+    try (PreparedStatement checkPs = con.prepareStatement(duplicateSql)) {
+
+        checkPs.setString(1, transactionRef);
+        checkPs.setInt(2, paymentId);
+
+        try (ResultSet checkRs = checkPs.executeQuery()) {
+
+            if (checkRs.next()) {
+                response.sendRedirect(
+                        "PaymentServlet?error=duplicate_transaction_ref");
+                return;
+            }
+        }
+    }
+}
 
             // -----------------------------------------------------------------
             // Update Existing Payment
             // -----------------------------------------------------------------
             if (request.getParameter("update") != null) {
-                int paymentId = Integer.parseInt(request.getParameter("payment_id"));
 
                 String sql = "UPDATE Payment SET payment_date=?, payment_amount=?, payment_mode=?, "
                         + "payment_status=?, remark=?, transaction_ref=? WHERE payment_id=?";
@@ -215,9 +305,6 @@ public class PaymentServlet extends HttpServlet {
             // -----------------------------------------------------------------
             // Record New Payment
             // -----------------------------------------------------------------
-            if (transactionRef == null || transactionRef.trim().isEmpty()) {
-                transactionRef = "TXN-" + System.currentTimeMillis();
-            }
 
             String insertSql = "INSERT INTO Payment "
                     + "(policy_id, client_id, payment_date, payment_amount, payment_mode, payment_status, remark, transaction_ref) "
@@ -246,21 +333,23 @@ public class PaymentServlet extends HttpServlet {
         }
     }
 
-    private void handleUpdatePaymentStatus(Connection con, int paymentId, String newStatus, String remarkNote)
-            throws SQLException {
-        PreparedStatement ps = null;
-        try {
-            String sql = "UPDATE Payment SET payment_status = ?, remark = CONCAT(IFNULL(remark,''), ' [', ?, ']') "
-                    + "WHERE payment_id = ?";
-            ps = con.prepareStatement(sql);
-            ps.setString(1, newStatus);
-            ps.setString(2, remarkNote);
-            ps.setInt(3, paymentId);
-            ps.executeUpdate();
-        } finally {
-            DBConnection.closeQuietly(ps);
-        }
+    private boolean handleUpdatePaymentStatus(
+        Connection con, int paymentId, String newStatus, String remarkNote)
+        throws SQLException {
+
+    String sql = "UPDATE Payment SET payment_status = ?, "
+            + "remark = CONCAT(IFNULL(remark,''), ' [', ?, ']') "
+            + "WHERE payment_id = ? "
+            + "AND UPPER(payment_status) NOT IN ('VOID', 'REVERSED')";
+
+    try (PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setString(1, newStatus);
+        ps.setString(2, remarkNote);
+        ps.setInt(3, paymentId);
+
+        return ps.executeUpdate() == 1;
     }
+}
 
     private Payment mapResultSetToPayment(ResultSet rs) throws SQLException {
         Payment p = new Payment();
