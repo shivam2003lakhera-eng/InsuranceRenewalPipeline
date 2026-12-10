@@ -1,208 +1,363 @@
 # Insurance Renewal & Analytics Data Pipeline
 
-> **A Production-Grade Full-Stack Enterprise Application Integrating Java Servlets, JSP, JDBC, MySQL, and a Python Pandas ETL Data Pipeline.**
+A web-based insurance management application with a Python ETL pipeline
+that transforms operational client, policy, and payment data into
+reporting datasets.
 
----
+The project combines **Java Servlets, JSP, JDBC, MySQL, Python, Pandas,
+and SQLAlchemy**. The Java application manages operational records; the
+Python pipeline extracts, validates, transforms, and loads data into a
+separate reporting database.
 
-## 📌 Executive Summary
+## Project overview
 
-The **Insurance Renewal & Analytics Data Pipeline** provides an end-to-end operational and analytical platform for insurance lifecycle management. It bridges the gap between high-concurrency transactional processing (OLTP) and analytical decision intelligence (OLAP) using a decoupled two-tier architecture:
+The system has three main parts:
 
-1. **Transactional Core (Java EE 10 / Tomcat / MySQL)**:
-   - Administrator authentication with cryptographic PBKDF2/SHA-256 salted password hashing.
-   - Session protection filter (`AuthFilter`) and secure logout.
-   - Client lifecycle management with `ACTIVE` / `INACTIVE` status tracking (strict soft-deletion).
-   - Policy issuance, multi-criteria search, cancellation, and **atomic transactional policy renewal** linking new policies to predecessor records via `parent_policy_id`.
-   - Payment processing with full financial audit preservation (`COMPLETED`, `PENDING`, `FAILED`, `VOID`, `REVERSED`).
-   - Live operational dashboard backed by `insurance_db`.
+1.  **Operational web application** --- administrator login, client,
+    policy and payment workflows, and an operational dashboard.
+2.  **Python ETL pipeline** --- extracts data from the operational
+    database, performs data-quality checks and analytical
+    transformations, and loads reporting tables.
+3.  **Reporting interface** --- Java servlets read the reporting
+    database and display monthly collections, policy expiry information,
+    missed-payment indicators, renewal-risk analysis, data-quality audit
+    records, and pipeline execution details.
 
-2. **Analytical Intelligence (Python / Pandas / Star Schema)**:
-   - High-throughput Extract-Transform-Load (ETL) pipeline extracting transactional records from `insurance_db`.
-   - Automated data cleansing, referential integrity verification, and duplicate detection.
-   - Explicit segregation of accepted vs. rejected records with diagnostic audit trails in `data_quality_audit`.
-   - Automated **Multi-factor Renewal Risk Scoring Model** (0–100 score; `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` risk tiers) recommending retention actions.
-   - Monthly premium collection aggregations and churn forecast.
-   - Idempotent upsert loading (`ON DUPLICATE KEY UPDATE`) into `insurance_reporting_db` star schema (`dim_client`, `dim_policy`, `fact_payment`).
-   - Pipeline execution telemetry and audit logging (`etl_pipeline_log`).
+## Implemented features
 
-3. **Integrated Analytical Reporting (Java JSP & Servlets)**:
-   - `ReportsServlet` and `RenewalAnalyticsServlet` directly query `insurance_reporting_db` to render real data-driven dashboards, removing all placeholder demonstration data.
+### Java web application
 
----
+-   **Administrator authentication**
+    -   Login and logout.
+    -   Password hashing with `PBKDF2WithHmacSHA256`, a random 16-byte
+        salt, 65,536 iterations, and a 256-bit derived key.
+    -   Legacy plaintext password verification with an upgrade to the
+        hashed format after a successful login.
+    -   Session validation through `AuthFilter`; the application session
+        timeout is 30 minutes.
+-   **Client management**
+    -   Add, view, update, search, and filter client records.
+    -   Toggle client status between `ACTIVE` and `INACTIVE` rather than
+        deleting the client record.
+-   **Policy management**
+    -   Add, view, update, search, and filter policies.
+    -   Cancel policies.
+    -   Renew a policy through a database transaction that updates the
+        predecessor policy and inserts a successor linked through
+        `parent_policy_id`.
+-   **Payment management**
+    -   Record, view, search, and filter payments.
+    -   Update payment details.
+    -   Mark payments as `VOID` or `REVERSED` without deleting the
+        payment row.
+    -   Prevent further status changes when a payment is already `VOID`
+        or `REVERSED`.
+    -   Check transaction-reference uniqueness in the application and
+        enforce it with a database unique constraint.
+-   **Operational dashboard**
+    -   Client and policy totals and status counts.
+    -   Expiring-policy indicators.
+    -   Payment totals, completed collection amount, and void/reversed
+        payment count.
+-   **Search**
+    -   Policy search by policy number, policy type, and status.
 
-## 🏗️ System Architecture
+### Python ETL pipeline
 
+The pipeline is started through `run_pipeline.py` and is organized into
+extraction, transformation, and loading modules.
+
+
+#### Extract
+
+- Reads client, policy, and payment records from `insurance_db`.
+- Uses Pandas DataFrames to pass extracted data to the transformation stage.
+
+#### Transform and validate
+
+- Trims and normalizes selected string fields.
+- Client checks include missing names, 10-digit mobile-number format, duplicate mobile numbers, and missing, unparseable, or future dates of birth.
+- Non-standard email formats are recorded as warnings; they are not rejected by the current transformation logic.
+- Policy checks include missing or duplicate policy numbers, references to clients that were not accepted, non-positive premiums, and invalid start/expiry date order.
+- Payment checks include references to policies or clients that were not accepted, non-positive amounts, and missing or unparseable payment dates.
+- Separates accepted and rejected records in the transformation result and records validation outcomes and reasons in `data_quality_audit`.
+- Enriches client data with calculated age and tenure in months.
+- Enriches policy data with renewal lineage, days-to-expiry, and expiry flags.
+
+#### Renewal-risk analysis
+
+- Calculates a rule-based score from 0 to 100 using expiry proximity, payment-compliance indicators, and failed/void/reversed transaction history.
+- Assigns `LOW`, `MEDIUM`, `HIGH`, or `CRITICAL` risk levels.
+- Stores risk factors and a recommended follow-up action for each assessed policy.
+- This is a deterministic heuristic, not a trained machine-learning model or a calibrated churn-probability forecast.
+
+#### Monthly payment summary
+
+- Aggregates payment records by payment year and month.
+- Calculates completed collection amount and completed payment count.
+- Tracks void/reversed payment count and amount separately.
+
+#### Load
+
+- Loads transformed records into `insurance_reporting_db`.
+- Uses MySQL `INSERT ... ON DUPLICATE KEY UPDATE` statements for repeatable dimension, fact, and analytical-table loads.
+- Uses a database transaction for the reporting load.
+- Records pipeline execution metrics and status in `etl_pipeline_log`.
+
+### Reporting interface
+
+The reporting servlets query the reporting database for:
+
+-   Monthly premium collections.
+-   Expiring and expired policies.
+-   Missed-payment indicators and renewal-risk records.
+-   Data-quality audit history.
+-   Latest ETL execution details.
+
+The renewal analytics page displays expiry horizons, risk-level counts,
+average risk score, risk factors, and recommended actions. If the
+reporting database is unavailable, the servlet displays a status message
+and uses limited operational expiry estimates.
+
+## Architecture
+
+``` text
+                 JAVA WEB APPLICATION
+             Jakarta Servlets / JSP / JDBC
+                         |
+           +-------------+--------------+
+           |             |              |
+       Clients         Policies       Payments
+           |             |              |
+           +-------------+--------------+
+                         |
+                         v
+                 OPERATIONAL DATABASE
+                    insurance_db
+               admin / Client / Policy
+                       Payment
+                         |
+                         | Extract
+                         v
+                  PYTHON ETL PIPELINE
+                  Pandas / SQLAlchemy
+                         |
+              +----------+----------+
+              |          |          |
+           Extract    Transform     Load
+                         |
+             Validation / Enrichment
+             Renewal-risk scoring
+             Monthly aggregation
+             Data-quality audit
+                         |
+                         v
+                 REPORTING DATABASE
+                insurance_reporting_db
+                         |
+          +--------------+----------------+
+          |              |                |
+      Dimensions     Payment fact     Analytics and
+      dim_client     fact_payment     audit tables
+      dim_policy                      risk / monthly /
+                                      quality / ETL log
+          |              |                |
+          +--------------+----------------+
+                         |
+                         v
+                JAVA REPORTING SERVLETS
+                   Reports / Analytics
 ```
-+-------------------------------------------------------------------------+
-|                  JAVA EE WEB APPLICATION (Tomcat 10+)                   |
-|                                                                         |
-|  [login.html] -> [LoginServlet] (PBKDF2 Salted Authentication)          |
-|                         |                                               |
-|                    [AuthFilter] (Session Guard)                         |
-|                         |                                               |
-|  +----------------------+----------------------+---------------------+  |
-|  |                      |                      |                     |  |
-|  v                      v                      v                     v  |
-| [ClientServlet]  [PolicyServlet]       [PaymentServlet]     [Search]    |
-| (Active/Inactive) (Atomic Renewal)     (VOID/REVERSED)                  |
-+-------------------------+-----------------------------------------------+
-                          | (JDBC Connection via DBConnection.java)
-                          v
-         +---------------------------------+
-         |   OPERATIONAL DATABASE (OLTP)   |
-         |         insurance_db            |
-         |  - admin                        |
-         |  - Client (status check)        |
-         |  - Policy (parent_policy_id)    |
-         |  - Payment (VOID/REVERSED)      |
-         +---------------------------------+
-                          |
-                          | (Extract: pyMySQL / Pandas)
-                          v
-+-------------------------------------------------------------------------+
-|                    PYTHON ETL ENGINE (run_pipeline.py)                  |
-|                                                                         |
-|  1. EXTRACT:   Bulk fetch raw records from insurance_db                 |
-|  2. TRANSFORM: String trimming, phone/email validation, duplicate      |
-|                detection, date logic checks, referential integrity.     |
-|                Calculates Renewal Risk (0-100) & Monthly Collections.   |
-|                Segregates Accepted vs. Rejected rows with reasons.      |
-|  3. LOAD:      Idempotent upsert into Star Schema (ON DUPLICATE KEY)    |
-|                Telemetric logging into etl_pipeline_log                 |
-+-------------------------------------------------------------------------+
-                          |
-                          | (Load: Idempotent Star Schema Upsert)
-                          v
-         +-----------------------------------------+
-         |     REPORTING DATABASE (OLAP/Star)      |
-         |         insurance_reporting_db          |
-         |  - dim_client     (Demographics & Age)  |
-         |  - dim_policy     (Renewal Lineage)     |
-         |  - fact_payment   (Financial Grain)     |
-         |  - renewal_risk_analysis                |
-         |  - monthly_premium_summary              |
-         |  - data_quality_audit                   |
-         |  - etl_pipeline_log                     |
-         +-----------------------------------------+
-                          ^
-                          | (Read Analytical Intelligence via JDBC)
-+-------------------------+-----------------------------------------------+
-|  [RenewalAnalyticsServlet]            [ReportsServlet]                  |
-|   -> RenewalAnalytics.jsp              -> Reports.jsp                   |
-|   (Risk Breakdown & Churn Forecast)    (Monthly Trends, Audit Logs)     |
-+-------------------------------------------------------------------------+
-```
 
----
+## Database design
 
-## 📂 Repository Directory Structure
+### Operational database: `insurance_db`
 
-```
+| Table | Purpose |
+|---|---|
+| `admin` | Administrator login records |
+| `Client` | Client details and `ACTIVE` / `INACTIVE` status |
+| `Policy` | Policy details, status, premium information, and renewal parent reference |
+| `Payment` | Payment records, status, remarks, and transaction reference |
+
+The operational schema includes primary keys, foreign keys, unique constraints, check constraints, and indexes. Payment transaction references are protected by `uq_payment_transaction_ref`.
+
+### Reporting database: `insurance_reporting_db`
+
+| Table | Purpose |
+|---|---|
+| `dim_client` | Client dimension with age and tenure enrichment |
+| `dim_policy` | Policy dimension with renewal lineage and expiry attributes |
+| `fact_payment` | Payment fact records linked to client and policy surrogate keys |
+| `renewal_risk_analysis` | Policy-level risk scores, factors, and recommended actions |
+| `monthly_premium_summary` | Monthly payment collection aggregates |
+| `data_quality_audit` | Accepted, rejected, and warning audit records |
+| `etl_pipeline_log` | ETL execution status and processing metrics |
+
+## Technology stack
+
+| Area | Technologies |
+|---|---|
+| Backend | Java, Jakarta Servlet API 6.0, JSP, JDBC |
+| Web container | Apache Tomcat 10.1+ |
+| Build | Apache Maven |
+| Operational and reporting databases | MySQL 8.0+ |
+| Database connectivity | MySQL Connector/J, PyMySQL, SQLAlchemy |
+| ETL and transformation | Python, Pandas, NumPy |
+| Configuration | Environment variables, `python-dotenv` |
+| Testing | JUnit 5, pytest |
+
+The Maven project compiles Java source and target level 11. A JDK 11 or later is required.
+
+## Repository structure
+
+``` text
 InsuranceRenewalPipeline/
-├── pom.xml                           # Maven project configuration (Jakarta EE 10, MySQL, JUnit 5)
-├── requirements.txt                  # Python dependencies (pandas, pymysql, pytest, cryptography)
-├── run_pipeline.py                   # Single Python execution entry point
-├── run_pipeline.bat                  # One-click Windows batch execution script
-├── schedule_pipeline.bat             # Windows Task Scheduler automation script
-├── .env.example                      # Template for database credentials & environment variables
-├── sql/
-│   ├── 01_operational_schema.sql     # DDL: insurance_db (admin, Client, Policy, Payment)
-│   ├── 02_operational_seed_data.sql  # DML: Realistic seed data with active/inactive/expiring records
-│   ├── 03_reporting_schema.sql       # DDL: insurance_reporting_db (Star Schema dimensions & facts)
-│   └── 04_sample_analytics_queries.sql # Analytical SQL verification queries
+├── pom.xml
+├── requirements.txt
+├── .env.example
+├── run_pipeline.py
+├── run_pipeline.bat
+├── schedule_pipeline.bat
 ├── etl/
-│   ├── __init__.py
-│   ├── config.py                     # Environment configuration & validation rules
-│   ├── extract.py                    # Database extraction routines
-│   ├── transform.py                  # Cleansing, audit, renewal risk scoring, & aggregations
-│   ├── load.py                       # Idempotent upsert into reporting star schema
-│   └── pipeline.py                   # Orchestrator with execution telemetry
+│   ├── config.py
+│   ├── extract.py
+│   ├── transform.py
+│   ├── load.py
+│   └── pipeline.py
+├── sql/
+│   ├── 01_operational_schema.sql
+│   ├── 02_operational_seed_data.sql
+│   ├── 03_reporting_schema.sql
+│   └── 04_sample_analytics_queries.sql
 ├── src/
 │   ├── main/
 │   │   ├── java/com/mycompany/insurancerenewalpipeline/
-│   │   │   ├── AuthFilter.java       # Session security filter protecting servlets and JSPs
-│   │   │   ├── DBConnection.java     # Centralized JDBC connection factory (Operational & Reporting)
-│   │   │   ├── PasswordUtil.java     # PBKDF2/SHA-256 salted password hashing & verification
-│   │   │   ├── Client.java           # Client entity model (status: ACTIVE/INACTIVE)
-│   │   │   ├── ClientServlet.java    # Client controller (Add, edit, search, toggle status)
-│   │   │   ├── Policy.java           # Policy entity model (parentPolicyId, renewal state)
-│   │   │   ├── PolicyServlet.java    # Policy controller (Atomic renewal transaction, cancel, edit)
-│   │   │   ├── Payment.java          # Payment entity model (VOID/REVERSED tracking)
-│   │   │   ├── PaymentServlet.java   # Payment controller (Non-destructive void/reverse, history)
-│   │   │   ├── DashboardServlet.java # Operational dashboard metrics controller
-│   │   │   ├── ReportsServlet.java   # Reporting star schema analytics controller
-│   │   │   ├── RenewalAnalyticsServlet.java # Renewal risk & churn prediction controller
-│   │   │   ├── SearchServlet.java    # Multi-criteria policy & client search controller
-│   │   │   └── LogoutServlet.java    # Session termination controller
+│   │   │   ├── AuthFilter.java
+│   │   │   ├── LoginServlet.java
+│   │   │   ├── LogoutServlet.java
+│   │   │   ├── PasswordUtil.java
+│   │   │   ├── DBConnection.java
+│   │   │   ├── Client.java
+│   │   │   ├── ClientServlet.java
+│   │   │   ├── Policy.java
+│   │   │   ├── PolicyServlet.java
+│   │   │   ├── Payment.java
+│   │   │   ├── PaymentServlet.java
+│   │   │   ├── DashboardServlet.java
+│   │   │   ├── SearchServlet.java
+│   │   │   ├── ReportsServlet.java
+│   │   │   └── RenewalAnalyticsServlet.java
 │   │   └── webapp/
-│   │       ├── login.html            # Responsive admin login interface
-│   │       ├── Dashboard.jsp         # Operational dashboard UI
-│   │       ├── Client.jsp            # Client directory with active/inactive toggle
-│   │       ├── Policy.jsp            # Policy management with modal renewal flow
-│   │       ├── Payment.jsp           # Payment transaction entry & history table
-│   │       ├── RenewalAnalytics.jsp  # Risk distribution & retention actions table
-│   │       ├── Reports.jsp           # Monthly collections, expiring policies, & audit logs
-│   │       ├── Search.jsp            # Multi-criteria search interface
+│   │       ├── login.html
+│   │       ├── Dashboard.jsp
+│   │       ├── Client.jsp
+│   │       ├── Policy.jsp
+│   │       ├── Payment.jsp
+│   │       ├── Search.jsp
+│   │       ├── Reports.jsp
+│   │       ├── RenewalAnalytics.jsp
 │   │       └── WEB-INF/
-│   │           ├── web.xml           # Deployment descriptor
-│   │           └── navbar.jsp        # Reusable navigation component
-│   └── test/java/com/mycompany/insurancerenewalpipeline/
-│       ├── PasswordUtilTest.java     # Tests for PBKDF2 hashing, salt uniqueness, legacy verification
-│       ├── ClientModelTest.java      # Tests for client status toggle & active checks
-│       ├── PolicyRenewalModelTest.java # Tests for parent_policy_id renewal tracking
-│       └── PaymentModelTest.java     # Tests for VOID/REVERSED transaction evaluation
+│   └── test/
+│       └── java/com/mycompany/insurancerenewalpipeline/
 ├── tests/
-│   ├── test_transform.py             # Data cleansing, validation, rejection logic tests
-│   ├── test_renewal_risk.py          # Risk algorithm, score weights, & prescriptive action tests
-│   ├── test_monthly_summary.py       # Financial aggregation & void exclusion tests
-│   ├── test_idempotency.py           # Repeatable upsert idempotency tests
-│   └── test_pipeline_integration.py  # End-to-end extraction/transformation integration tests
+│   ├── test_transform.py
+│   ├── test_renewal_risk.py
+│   ├── test_monthly_summary.py
+│   ├── test_idempotency.py
+│   └── test_pipeline_integration.py
 └── docs/
-    ├── ARCHITECTURE.md               # Detailed architectural specification & design decisions
-    ├── PIPELINE_WORKFLOW.md          # ETL data flow, transformation formulas & data dictionaries
-    └── MCA_INTERVIEW_GUIDE.md        # Technical interview questions, viva guide & defense points
+    ├── ARCHITECTURE.md
+    ├── PIPELINE_WORKFLOW.md
+    └── MCA_INTERVIEW_GUIDE.md
 ```
 
----
+## Setup and execution
 
-## 🚀 Setup & Execution Instructions
+### 1. Prerequisites
 
-### Prerequisites
-1. **Java Development Kit (JDK 11 or 17)**
-2. **Apache Maven 3.8+**
-3. **Apache Tomcat 10+** (Jakarta EE 10 servlet container)
-4. **MySQL Server 8.0+**
-5. **Python 3.9+** with `pip`
+-   JDK 11 or later
+-   Apache Maven 3.8+
+-   Apache Tomcat 10.1+
+-   MySQL 8.0+
+-   Python 3.9+
+-   Git
 
----
+### 2. Clone the repository
 
-### Step 1: Database Setup (MySQL)
+``` bash
+git clone https://github.com/shivam2003lakhera-eng/InsuranceRenewalPipeline.git
+cd InsuranceRenewalPipeline
+```
 
-Open your MySQL command line client or MySQL Workbench:
+### 3. Create the databases and tables
 
-```bash
-# 1. Create and populate the operational transactional database
+Run the SQL files from the project root:
+
+``` bash
 mysql -u root -p < sql/01_operational_schema.sql
 mysql -u root -p < sql/02_operational_seed_data.sql
-
-# 2. Create the analytical reporting star schema database
 mysql -u root -p < sql/03_reporting_schema.sql
 ```
 
-- **Username:** Configured during database setup.
+The seed script inserts sample administrator, client, policy, and
+payment records. Use credentials configured for your local administrator
+account; do not publish database passwords or sample credentials.
 
----
+### 4. Configure the Python ETL environment
 
-### Step 2: Configure Environment Variables
+Create a virtual environment and install the dependencies:
 
-Copy `.env.example` to `.env` (or set environment variables in your system):
+``` bash
+python -m venv .venv
+```
 
-```bash
+Windows:
+
+``` cmd
+.venv\Scripts\activate
+copy .env.example .env
+```
+
+Linux/macOS:
+
+``` bash
+source .venv/bin/activate
 cp .env.example .env
 ```
 
-If your MySQL password differs from the configured value, update the database credentials in your local .env file.
-```env
+Edit `.env` with the credentials for both databases:
+
+``` env
+OPERATIONAL_DB_HOST=localhost
+OPERATIONAL_DB_PORT=3306
+OPERATIONAL_DB_USER=root
+OPERATIONAL_DB_PASSWORD=your_password
+OPERATIONAL_DB_NAME=insurance_db
+
+REPORTING_DB_HOST=localhost
+REPORTING_DB_PORT=3306
+REPORTING_DB_USER=root
+REPORTING_DB_PASSWORD=your_password
+REPORTING_DB_NAME=insurance_reporting_db
+
+ETL_LOG_LEVEL=INFO
+ETL_BATCH_SIZE=1000
+```
+
+Install the Python dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+### 5. Configure database credentials for the Java application
+
+The Java `DBConnection` class does **not** load `.env`. It reads
+database settings from operating-system environment variables or Java
+system properties. Configure the variables in the environment inherited
+by the Tomcat process:
+
+``` text
 OPERATIONAL_DB_HOST=localhost
 OPERATIONAL_DB_PORT=3306
 OPERATIONAL_DB_USER=root
@@ -216,112 +371,141 @@ REPORTING_DB_PASSWORD=your_password
 REPORTING_DB_NAME=insurance_reporting_db
 ```
 
----
+On Windows, if starting Tomcat from Command Prompt, set the variables in
+that same Command Prompt session before starting Tomcat. If starting
+Tomcat through an IDE or Windows service, configure the variables for
+that process instead. Java system properties with the same names are
+also supported.
 
-### Step 3: Run the Python ETL Pipeline
+### 6. Run the Python ETL pipeline
 
-1. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Install the dependencies and configure `.env` first.
 
-2. **Run the ETL Pipeline:**
-   - **On Linux/macOS:**
-     ```bash
-     python run_pipeline.py
-     ```
-   - **On Windows:**
-     Double click `run_pipeline.bat` or run:
-     ```cmd
-     run_pipeline.bat
-     ```
+Run the complete pipeline:
 
-3. **CLI Options:**
-   ```bash
-   # Dry run (Extract & Transform only, without modifying reporting DB)
-   python run_pipeline.py --dry-run
-
-   # Verbose debug logging
-   python run_pipeline.py --log-level DEBUG
-
-   # Simulate execution as of a specific date
-   python run_pipeline.py --as-of-date 2026-11-15
-   ```
-
-4. **Verify Reporting Data:**
-   Run the verification SQL script to view the populated star schema:
-   ```bash
-   mysql -u root -p < sql/04_sample_analytics_queries.sql
-   ```
-
----
-
-### Step 4: Build and Deploy the Java Web Application
-
-1. **Compile and Package WAR:**
-   ```bash
-   mvn clean package
-   ```
-   This generates `target/InsuranceRenewalPipeline-1.0-SNAPSHOT.war`.
-
-2. **Deploy to Apache Tomcat 10+:**
-   - Copy `target/InsuranceRenewalPipeline-1.0-SNAPSHOT.war` into your Tomcat `webapps/` folder.
-   - Or in NetBeans/IntelliJ/Eclipse, click **Run Project** configured with Tomcat 10.
-
-3. **Access the Portal:**
-   Navigate in your browser to:
-   ```
-   http://localhost:8080/InsuranceRenewalPipeline-1.0-SNAPSHOT/
-   ```
-   Log in using the admin account configured in your database.
----
-
-## 🧪 Testing & Verification
-
-### Running Java Unit Tests (Maven / JUnit 5)
-```bash
-mvn test
+``` bash
+python run_pipeline.py
 ```
-**Results:**
-- `PasswordUtilTest`: 4 tests passed (PBKDF2 hashing, random salt uniqueness, legacy plaintext fallback, input validation).
-- `ClientModelTest`: 3 tests passed (Active/inactive status logic, default status, encapsulation).
-- `PolicyRenewalModelTest`: 2 tests passed (Renewal lineage, parent_policy_id mapping, status state transitions).
-- `PaymentModelTest`: 2 tests passed (VOID and REVERSED status detection, reference tracking).
-- **Total: 11 tests passed, 0 failures, 0 errors.**
 
-### Running Python ETL Unit & Integration Tests (pytest)
-```bash
+Windows batch wrapper:
+
+``` cmd
+run_pipeline.bat
+```
+
+Dry run --- extract and transform without loading the reporting
+database:
+
+``` bash
+python run_pipeline.py --dry-run
+```
+
+Enable debug logging:
+
+``` bash
+python run_pipeline.py --log-level DEBUG
+```
+
+Run calculations using a specified reference date:
+
+``` bash
+python run_pipeline.py --as-of-date 2026-11-15
+```
+
+The pipeline prints an execution summary containing status, extracted
+counts, accepted and rejected record counts, loaded record count,
+risk-profile count, and monthly aggregation count.
+
+### 7. Build and deploy the Java application
+
+From the project root:
+
+``` bash
+mvn clean package
+```
+
+The WAR file is generated at:
+
+``` text
+target/InsuranceRenewalPipeline-1.0-SNAPSHOT.war
+```
+
+Copy the WAR file into the `webapps` directory of your Tomcat
+installation and start or restart Tomcat.
+
+Open:
+
+``` text
+http://localhost:8080/InsuranceRenewalPipeline-1.0-SNAPSHOT/
+```
+
+The Java application needs the database environment variables described
+above. The Python `.env` file alone is not sufficient for the Java
+process.
+
+## Testing
+
+### Python tests
+
+Run:
+
+``` bash
 pytest tests/ -v
 ```
-**Results:**
-- `test_clean_string`: String trimming and null handling.
-- `test_calculate_age` & `test_calculate_tenure_months`: Demographic enrichment calculations.
-- `test_client_validation_and_rejection`: Rejection of missing names, non-10-digit phones, and duplicate mobile numbers.
-- `test_policy_referential_integrity_and_date_logic`: Rejection of orphan policies, inverted start/expiry dates, and negative premiums.
-- `test_renewal_risk_expired_policy`: Expired policy correctly assigned `CRITICAL` risk.
-- `test_renewal_risk_critical_upcoming_expiry`: Policy expiring in 4 days assigned urgent tier.
-- `test_renewal_risk_low_risk_healthy_policy`: 100% compliant policy with distant expiry assigned `LOW` risk.
-- `test_monthly_premium_aggregation_excludes_void`: Verifies that VOID and REVERSED payments are strictly excluded from net collections.
-- `test_transformation_idempotency`: Verifies repeatable, deterministic outputs for idempotent database upsert.
-- `test_full_pipeline_dry_run` & `test_full_pipeline_with_mock_load`: End-to-end extraction and load integration.
-- **Total: 12 tests passed, 0 failures, 0 errors.**
 
----
+The repository contains 12 Python tests covering:
 
-## 🛡️ Enterprise Data Engineering & Security Features
+-   String cleanup, age, and tenure calculations.
+-   Client validation and rejected records.
+-   Policy relationship and date validation.
+-   Renewal-risk scoring scenarios.
+-   Monthly collection aggregation and void/reversed exclusion.
+-   Transformation repeatability.
+-   Pipeline dry-run and mocked-load integration paths.
 
-| Feature | Implementation Detail |
-|---|---|
-| **Password Security** | PBKDF2WithHmacSHA256 with 65,536 iterations, 256-bit key length, and 16-byte random salt. Legacy plaintext hashes are transparently upgraded upon successful login. |
-| **Session Control** | Jakarta `AuthFilter` guards all endpoints, validates active session, and sends `no-cache, no-store` HTTP headers to prevent browser back-button caching after logout. |
-| **Soft Deletion** | Neither clients, policies, nor payments are ever physically deleted (`DELETE` queries are prohibited). Clients toggle `ACTIVE`/`INACTIVE`, policies transition to `CANCELLED`, and payments are marked `VOID` or `REVERSED`. |
-| **Policy Renewal Lineage** | Atomic two-phase database transaction (`setAutoCommit(false)`): updates predecessor policy to `RENEWED` and inserts successor policy referencing `parent_policy_id`. |
-| **Reporting Star Schema** | Clean separation of transactional OLTP (`insurance_db`) and analytical OLAP (`insurance_reporting_db`). Star schema contains `dim_client`, `dim_policy`, and `fact_payment`. |
-| **Renewal Risk Modeling** | Multi-factor risk algorithm calculates policy lapse probability using expiry horizon, payment compliance ratio, and bounced transaction penalties. |
-| **Idempotent Loading** | MySQL `ON DUPLICATE KEY UPDATE` ensures pipeline can be re-run indefinitely without generating duplicate reporting records. |
-| **Automation Ready** | Includes Windows batch script (`run_pipeline.bat`) and task scheduler script (`schedule_pipeline.bat`) for unattended cron/scheduled execution. |
+### Java tests
 
----
+Run:
 
-## 📄 License
-This project is licensed under the Apache 2.0 License.
+``` bash
+mvn test
+```
+
+The repository contains 11 JUnit 5 test methods across:
+
+-   `PasswordUtilTest`
+-   `ClientModelTest`
+-   `PolicyRenewalModelTest`
+-   `PaymentModelTest`
+
+These tests cover password hashing and verification, client status
+behavior, policy renewal model behavior, and payment status/reference
+behavior. They are unit tests; they do not constitute end-to-end testing
+of the deployed web application.
+
+## Scheduling the ETL pipeline on Windows
+
+The repository includes `schedule_pipeline.bat`. Running it registers a
+Windows Task Scheduler task named `InsuranceRenewalETLPipeline`,
+configured to run daily at 02:00.
+
+The task is not registered automatically. Run the script deliberately
+after configuring the environment and confirming that the pipeline works
+manually. The scheduled task must run under a Windows account that can
+access Python, the project directory, and the configured database
+credentials.
+
+## Current implementation boundaries
+
+- Renewal-risk scores are rule-based indicators. They are not predictions from a trained machine-learning model.
+- Payment-compliance scoring uses the payment information and expected payment counts available in the current implementation; it is not driven by a full installment schedule with individual due dates.
+- The `is_expiring_30_days` field currently uses a 90-day lookahead in the ETL transformation.
+- The 31–60-day expiry scoring branch is currently unreachable because of the order of conditions in the risk-scoring logic.
+- Active-policy counts reflect the data available when the ETL pipeline runs; they are not historical month-end snapshots.
+
+## Documentation
+
+Additional project documentation is available in `docs/`:
+
+-   `ARCHITECTURE.md` --- architecture and design notes.
+-   `PIPELINE_WORKFLOW.md` --- ETL workflow and transformation details.
